@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taranta Platform</title>
+<style>
+:root{--navy:#182b4c;--text:#1e293b;--muted:#64748b;--line:#e2e8f0;--bg:#f3f6fb;--c:#2563eb;--soft:#e8f0ff}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+button,input,select,textarea{font:inherit}
+#app{display:flex;min-height:100vh}
+aside{width:250px;background:var(--navy);color:#cbd5e1;padding:20px 12px;flex-shrink:0}
+aside h1{color:#fff;font-size:17px;letter-spacing:2px;padding:0 10px}
+aside .mod{padding:4px 10px 8px;font-size:12px}
+aside h3{font-size:10px;letter-spacing:1.5px;margin:20px 10px 6px;color:#8fa1bd}
+aside a{display:block;padding:9px 10px;border-radius:8px;color:#cbd5e1;text-decoration:none;margin-bottom:2px}
+aside a:hover{background:#ffffff12}
+aside a.on{background:var(--c);color:#fff}
+main{flex:1;padding:24px 30px;min-width:0}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+header h2{font-size:22px;color:var(--navy)}
+header p{color:var(--muted);margin-top:3px}
+.btn{border:0;border-radius:8px;padding:9px 15px;background:var(--c);color:#fff;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn.ghost{background:#fff;color:var(--text);border:1px solid var(--line)}
+.btn.sm{padding:5px 9px;font-size:12px;margin:2px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px;overflow-x:auto}
+.card h4{margin-bottom:12px;color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--line);border-top:3px solid var(--c);border-radius:12px;padding:15px}
+.stat b{font-size:24px;display:block;color:var(--navy)}
+.stat span{color:var(--muted);font-size:12px}
+.tool{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;text-decoration:none;color:inherit}
+.tool:hover{border-color:var(--c);background:var(--soft)}
+.tool b{color:var(--c);display:block;margin-bottom:5px}
+.tool span{color:var(--muted);font-size:13px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.badge{background:var(--soft);color:var(--c);border-radius:99px;padding:3px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.note{background:var(--soft);border-left:3px solid var(--c);padding:11px 14px;border-radius:8px;margin-bottom:18px}
+.empty{color:var(--muted);text-align:center;padding:25px}
+label{display:block;font-size:12px;color:var(--muted);margin:11px 0 4px}
+input,select,textarea{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
+.search{max-width:280px;margin-bottom:10px}
+.kan{display:grid;grid-template-columns:repeat(9,minmax(175px,1fr));gap:12px;overflow-x:auto}
+.col{background:#e9eef6;border-radius:12px;padding:10px;min-height:220px}
+.col h5{font-size:12px;margin-bottom:10px}
+.deal{background:#fff;border-radius:9px;padding:10px;margin-bottom:8px}
+.deal small{color:var(--muted);display:block;margin:3px 0 6px}
+.step{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.step i{width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700;flex-shrink:0}
+.step small{display:block;color:var(--muted)}
+#picker{position:fixed;inset:0;background:#0b1527d9;display:flex;align-items:center;justify-content:center;padding:20px;z-index:10;overflow:auto}
+#picker[hidden],#modal[hidden]{display:none}
+.pop{background:#fff;border-radius:20px;padding:34px;max-width:1040px;width:100%;margin:auto;position:relative;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.pop>h2{text-align:center;color:var(--navy);font-size:26px}
+.pop>p{text-align:center;color:var(--muted);margin:6px 0 26px}
+.mods{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.m{border:2px solid var(--line);border-radius:16px;padding:22px;cursor:pointer;background:#fff;text-align:left;transition:.2s;display:flex;flex-direction:column}
+.m:hover{transform:translateY(-4px);box-shadow:0 12px 28px #0f172a1c;border-color:var(--mc)}
+.m .ic{font-size:34px}
+.m h3{color:var(--mc);font-size:21px;margin:10px 0 3px}
+.m em{color:var(--muted);font-style:normal;font-size:12px}
+.m ul{padding-left:18px;margin:14px 0 20px;line-height:1.85;font-size:13px;flex:1}
+.m .go{background:var(--mc);color:#fff;text-align:center;border-radius:9px;padding:10px;font-weight:600}
+#close{position:absolute;right:14px;top:12px;border:0;background:none;font-size:25px;cursor:pointer;color:var(--muted)}
+#modal{position:fixed;inset:0;background:#0b152799;display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+#modal form{background:#fff;border-radius:14px;padding:22px;width:430px;max-width:100%;max-height:90vh;overflow:auto}
+#modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+@media(max-width:860px){.mods{grid-template-columns:1fr}#app{display:block}aside{width:auto}main{padding:18px}}
+
+/* ===== Claymorphism theme ===== */
+:root{
+ --bg:#e9edfb;--clay:#f8f9ff;--line:#e3e7f6;--navy:#2b3467;--text:#343c66;--muted:#737ba3;
+ --up:10px 12px 26px rgba(105,118,180,.24),-8px -8px 20px rgba(255,255,255,.9),inset -5px -5px 11px rgba(130,142,200,.13),inset 5px 5px 11px rgba(255,255,255,.95);
+ --up-sm:5px 6px 13px rgba(105,118,180,.24),-4px -4px 10px rgba(255,255,255,.9),inset -3px -3px 6px rgba(130,142,200,.13),inset 3px 3px 6px rgba(255,255,255,.95);
+ --color-up:6px 8px 16px rgba(70,80,150,.28),inset -4px -5px 9px rgba(0,0,0,.14),inset 4px 5px 9px rgba(255,255,255,.34);
+ --down:inset 4px 4px 9px rgba(110,122,185,.2),inset -4px -4px 9px rgba(255,255,255,.95);
+}
+body{background:linear-gradient(135deg,#eef1fd,#e4e9fa 55%,#eee7fb) fixed}
+aside{background:var(--clay);color:var(--text);margin:14px 0 14px 14px;border-radius:30px;box-shadow:var(--up)}
+aside h1{color:var(--navy)}
+aside h3{color:var(--muted)}
+aside a{color:var(--text);border-radius:17px;margin-bottom:5px;transition:box-shadow .2s,background .2s,transform .2s}
+aside a:hover{background:var(--soft);transform:translateX(2px)}
+aside a.on{background:var(--c);color:#fff;box-shadow:var(--color-up)}
+.card,.stat,.tool,.m,.pop,#modal form,#login,#account{background:var(--clay)!important;border:0!important;box-shadow:var(--up)!important}
+.card,.stat,.tool{border-radius:26px}
+.stat{position:relative;padding:18px 18px 16px 30px}
+.stat::before{content:"";position:absolute;left:12px;top:20px;bottom:20px;width:7px;border-radius:99px;background:var(--c);box-shadow:inset -2px -2px 4px rgba(0,0,0,.15),inset 2px 2px 4px rgba(255,255,255,.4)}
+.tool{transition:transform .25s}
+.tool:hover{transform:translateY(-4px);background:var(--soft)!important}
+.btn{border-radius:99px;box-shadow:var(--color-up);transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.btn:active{transform:translateY(1px);filter:brightness(.96)}
+.btn.ghost{background:var(--clay);color:var(--text);border:0;box-shadow:var(--up-sm)}
+input,select,textarea{border:0;border-radius:17px;background:#eef1fc;box-shadow:var(--down);color:var(--text);padding:10px 13px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--c);outline-offset:1px}
+td select{min-width:125px}
+th,td{border-bottom:1px solid var(--line)}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:#f0f3fd}
+.badge{box-shadow:inset -2px -2px 4px rgba(120,130,190,.16),inset 2px 2px 4px rgba(255,255,255,.85)}
+.note{border-left:0;border-radius:21px;box-shadow:var(--up-sm);padding:13px 17px}
+.col{background:#e5e9f9;border-radius:26px;box-shadow:var(--down);padding:12px}
+.deal{background:var(--clay);border-radius:20px;box-shadow:var(--up-sm);padding:12px}
+.step{border-bottom:1px solid var(--line)}
+.step i{box-shadow:var(--color-up)}
+header h2,.card h4{color:var(--navy)}
+#picker{background:linear-gradient(135deg,#dfe6fc,#e8defb 50%,#dcefee)}
+.pop{border-radius:42px}
+.m{border-radius:32px}
+.m:hover{transform:translateY(-6px);outline:2px solid var(--mc)}
+.m .ic{width:66px;height:66px;display:grid;place-items:center;border-radius:24px;background:var(--mc);box-shadow:var(--color-up);font-size:32px}
+.m .go{border-radius:99px;box-shadow:var(--color-up)}
+#close{width:40px;height:40px;border-radius:50%;background:var(--clay);box-shadow:var(--up-sm)}
+#modal{background:rgba(72,80,130,.34);backdrop-filter:blur(4px)}
+#modal form{border-radius:32px;padding:26px}
+div:has(>#login){background:linear-gradient(135deg,#dfe6fc,#e8defb 50%,#dcefee)!important}
+#login{border-radius:38px!important}
+#login h2{color:var(--navy)!important}
+#account{border-radius:24px!important;padding:12px 14px!important}
+@media(max-width:860px){aside{margin:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+#picker{padding-bottom:30px}
+#modal form{scrollbar-width:thin;scrollbar-color:#c5cbe8 transparent;clip-path:inset(0 round 32px)}
+.backup{display:flex;gap:6px;flex-wrap:wrap;margin:8px 6px}
+</style>
+</head>
+<body>
+<div id="app"><aside id="side"></aside><main id="main"></main></div>
+<div id="picker"></div>
+<div id="modal" hidden></div>
+
+<script>
+const T=(name,desc,fields,statuses,rows,note)=>({name,desc,fields,statuses,rows,note});
+const C=(name,desc,view)=>({name,desc,view});
+
+const MODULES={
+hrms:{name:'HRMS',sub:'Human Resource Management',icon:'👥',color:'#2563eb',soft:'#e8f0ff',groups:{
+ 'EMPLOYEE OPERATIONS':{
+  attendance:T('Attendance Management','Login, late login and attendance records.',['Employee','Date','Login time','Logout time'],['Present','Late','Half day','Absent'],[['Aman Verma','2026-12-16','09:28','18:35','Present'],['Riya Sharma','2026-12-16','10:12','18:40','Late'],['Karan Singh','2026-12-16','-','-','Absent']]),
+  leave:T('Leave Management','Requests, approvals and holiday calendar.',['Employee','Leave type','From','To','Reason'],['Pending','Approved','Rejected'],[['Riya Sharma','Casual','2026-12-22','2026-12-23','Family function','Pending'],['Karan Singh','Sick','2026-12-16','2026-12-16','Fever','Approved']]),
+  holidays:T('Holiday Calendar','Company holidays visible to all employees.',['Holiday','Date'],['Upcoming','Completed'],[['Christmas','2026-12-25','Upcoming'],['New Year','2027-01-01','Upcoming'],['Republic Day','2027-01-26','Upcoming']]),
+  policies:T('Policy Library','Admin publishes policies; employees read.',['Policy','Category','Details'],['Published','Draft','Archived'],[['Leave Policy','HR','12 casual and 8 sick leaves per year.','Published'],['Data Privacy','Security','Candidate data must not leave the platform.','Published']])},
+ 'PAYROLL & PERFORMANCE':{
+  salary:C('Salary Calculator','Attendance and leave-based deductions.','salary'),
+  payroll:T('Payroll Approval','Admin checks and approves salary calculations.',['Employee','Month','Gross (₹)','Deductions (₹)','Net (₹)'],['Pending','Approved','On hold','Paid'],[['Aman Verma','Dec 2026','45000','0','45000','Pending'],['Riya Sharma','Dec 2026','38000','1267','36733','Approved']]),
+  performance:T('Employee Performance','Employee performance dashboard.',['Employee','CVs submitted','Interviews','Joinings','Target %'],['On track','Needs attention','Exceeded'],[['Aman Verma','64','18','5','110','Exceeded'],['Riya Sharma','41','9','2','72','Needs attention']])}}},
+crm:{name:'CRM',sub:'Recruitment & Business Development',icon:'🤝',color:'#059669',soft:'#e2f5ed',groups:{
+ 'BUSINESS DEVELOPMENT':{
+  bddash:C('BD Dashboard','Clients, interactions, meetings and pipeline stages.','bddash'),
+  clients:T('Client Management','Client profile, contacts, hiring type and requirements.',['Company','Client ID','Industry','City','Contact person','Designation','Mobile','Email','Hiring type','Roles required','Open positions','Priority','Fee terms','Next follow-up date'],['Active','Prospect','On hold','Lost'],[['Nimbus Tech','NI-0001','IT','Pune','Rahul Mehta','HR Head','98xxxxxx10','rahul@example.com','Full-time','React developers','5','High','8.33% + GST, 30 days','2026-12-20','Active'],['Orbit Finance','OR-0002','Non-IT','Jaipur','Sneha Rao','Director','98xxxxxx22','sneha@example.com','Contract-to-hire','Accountants','2','Medium','6% + GST, 45 days','2026-12-17','Prospect']],'Client ID is created automatically (first two letters of the company + a number) and never changes.'),
+  pipeline:C('BD Pipeline','Prospect through negotiation to active client.','pipeline'),
+  interactions:T('Interaction Tracker','Calls, WhatsApp, email, meetings and LinkedIn.',['Client','Contact','Channel','Direction','Purpose','Outcome','Date','Follow-up date','Notes'],['Pending','Completed','Not needed'],[['Nimbus Tech','Rahul Mehta','Call','Outgoing','Requirement','Requirement received','2026-12-15','2026-12-20','Discussed 2 new openings','Pending'],['Orbit Finance','Sneha Rao','Online meeting','Incoming','Commercial or invoice','Negotiating','2026-12-14','','Commercials discussion','Not needed']]),
+  followups:T('Follow-up Manager','Pending, completed and overdue follow-ups.',['Client','Task','Due date','Owner'],['Pending','Completed','Overdue'],[['Orbit Finance','Send proposal','2026-12-17','Neha','Pending'],['Zen Retail','Call back HR head','2026-12-12','Neha','Overdue']]),
+  targets:T('Targets & Incentives','Monthly/quarterly targets and bonus slabs.',['Person','Period','Target (₹)','Achieved (₹)','Bonus slab'],['Running','Achieved','Missed'],[['Neha Gupta','Dec 2026','500000','380000','5%','Running'],['Vikas Jain','Q3 2026','1200000','1350000','8%','Achieved']])},
+ 'FINANCE & MANAGEMENT':{
+  mgmt:C('Management Dashboard','Team activity, clients, agreements and billings.','mgmt'),
+  invoicegen:T('Invoice Generator','Invoice workflow after candidate joining.',['Client','Candidate','Joining date','Amount (₹)','Due date'],['Draft','CEO approval','Sent','Paid'],[['Nimbus Tech','Arjun Nair','2026-12-01','99960','2026-12-31','Sent']],'Joining date is day 1. On day 20 accounts is reminded to create and send the invoice. If accounts is unavailable, the draft goes to the CEO for approval.'),
+  payments:T('Payment Follow-up','Countdown, due-date and overdue reminders.',['Client','Invoice no.','Amount (₹)','Due date'],['Upcoming','Due today','Overdue','Received'],[['Nimbus Tech','INV-104','99960','2026-12-31','Upcoming'],['Zen Retail','INV-097','64000','2026-12-05','Overdue']],'Reminders go 5 days before, on the due date and 5 days after. If still unpaid, the client sees: Your future hirings are on hold (Admin can override).'),
+  costs:C('Cost Calculator','Costs per recruiter, CV, job and joining.','costs'),
+  pnl:C('Profit & Loss','Costs, billings and profitability; CEO/Admin only.','pnl'),
+  bonus:C('Bonus Calculator','Targets, milestones, earned bonus and adjustments.','bonus')}}},
+ats:{name:'ATS + AI',sub:'Applicant Tracking',icon:'🤖',color:'#7c3aed',soft:'#f0e9fe',groups:{
+ 'CANDIDATE & JOB LIFECYCLE':{
+  jobs:T('Job Management','Requirements, allocation and open positions.',['Job title','Client','Positions','Skills','Recruiter','Team Leader','Location','Salary range'],['Open','On hold','Replacement - priority','Closed'],[['React Developer','Nimbus Tech','5','react javascript css','Aman','Vikas','Pune','10-14 LPA','Open'],['Accountant','Orbit Finance','2','tally excel gst','Riya','Vikas','Jaipur','4-6 LPA','Open']]),
+  cvs:T('CV Library','Central candidate library and duplicate detection.',['Name','Email','Phone','Skills','Experience'],['New','Shortlisted','Submitted','Joined','Rejected'],[['Arjun Nair','arjun@example.com','90xxxxxx01','react javascript node','4 years','Joined'],['Pooja Iyer','pooja@example.com','90xxxxxx02','tally excel gst','6 years','New']],'CV protection: no recruiter download or bulk export. Duplicates are detected by phone and email, so each person has one profile.'),
+  parsing:C('AI CV Parsing','Extracts CV details for recruiter verification.','parsing'),
+  matching:C('AI Candidate Matching','Matches candidate profiles to job descriptions.','matching'),
+  screening:T('Screening & Approval','Recruiter, Senior TL and Manager review.',['Candidate','Job','Recruiter'],['Recruiter review','Senior TL review','Manager review','Approved','Rejected'],[['Pooja Iyer','Accountant','Riya','Senior TL review'],['Rohan Das','React Developer','Aman','Recruiter review']],'AI assists, people decide. A person makes every accept or reject decision.'),
+  consent:T('Consent & Documents','Secure consent and candidate document uploads.',['Candidate','Document','Date'],['Consent pending','Consent received','Verified'],[['Pooja Iyer','CV storage consent','2026-12-14','Consent received'],['Rohan Das','PAN card','2026-12-15','Consent pending']],'Consent is required before storing a CV. PAN and photos must be encrypted, access-restricted and logged.')},
+ 'CLIENT PORTAL':{
+  clientdash:C('Client Dashboard','Jobs, CVs shared, selections and pending feedback.','clientdash'),
+  review:T('Candidate Review','Controlled candidate details and CV access.',['Candidate','Job','Client','Shared on','Shared by'],['Shared','Viewed','Shortlisted','Rejected'],[['Arjun Nair','React Developer','Nimbus Tech','2026-11-20 11:05','Aman','Shortlisted']],'No agreement, no submission: a candidate can only be shared with a client whose agreement status is Signed.'),
+  interviews:T('Interview Scheduling','Client chooses date, time and interview format.',['Candidate','Client','Date','Time','Format'],['Scheduled','Completed','Cancelled'],[['Arjun Nair','Nimbus Tech','2026-12-19','15:00','Virtual','Scheduled']]),
+  feedback:T('Feedback','Shortlisted, selected/rejected, salary and comments.',['Candidate','Client','Salary offered','Joining date','Comments'],['Pending','Shortlisted','Selected','Rejected'],[['Arjun Nair','Nimbus Tech','12 LPA','2026-12-01','Strong technical round','Selected']]),
+  agreements:T('Agreements','View and download signed terms.',['Client','Terms','Signed on'],['Pending signature','Signed','Expired'],[['Nimbus Tech','8.33% of CTC, 90-day replacement','2026-10-02','Signed']]),
+  invoices:T('Invoice Centre','Invoice status, due date and invoice requests.',['Client','Invoice no.','Amount (₹)','Due date'],['Requested','Issued','Paid'],[['Nimbus Tech','INV-104','99960','2026-12-31','Issued']])}}}
+};
+
+const OPT={'Industry':['Real estate','Manufacturing','IT','Non-IT','Automation','EV','Other'],
+ 'Hiring type':['Full-time','Contract-to-hire','RPO','Contract-to-contract'],
+ 'Priority':['High','Medium','Low'],
+ 'Channel':['Call','WhatsApp','Email','Online meeting','In person','LinkedIn','Other'],
+ 'Direction':['Outgoing','Incoming'],
+ 'Purpose':['New outreach','Follow-up','Requirement','Candidate update','Interview coordination','Commercial or invoice','Relationship building'],
+ 'Outcome':['Connected','No answer','Callback requested','Meeting fixed','Requirement received','Proposal requested','Proposal shared','Awaiting acceptance','Negotiating'],
+ 'Format':['Virtual','Face-to-face']};
+const ROLES={'CEO / Admin':null,
+ 'Recruitment Manager':'attendance leave holidays policies jobs cvs parsing matching screening consent clientdash review interviews feedback',
+ 'Senior Team Leader':'attendance leave holidays policies performance jobs cvs parsing matching screening consent interviews feedback',
+ 'Junior Recruiter':'attendance leave holidays policies jobs cvs parsing matching screening consent',
+ 'BD Executive / Manager':'attendance leave holidays policies bddash clients pipeline interactions followups targets',
+ 'Employee':'attendance leave holidays policies',
+ 'Client':'clientdash review interviews feedback agreements invoices'};
+let role='CEO / Admin';
+
+let can=id=>!ROLES[role]||ROLES[role].split(' ').includes(id);
+let tools=m=>Object.entries(m.groups).map(([g,ts])=>[g,Object.entries(ts).filter(([k])=>can(k))]).filter(([,a])=>a.length);
+const KEY='taranta-user-v1';
+let db={};
+try{db=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+for(const m of Object.values(MODULES))for(const g of Object.values(m.groups))for(const [id,t] of Object.entries(g))
+  if(t.rows&&!db[id])db[id]=t.rows.map(r=>[...r]);
+db.pipeline ||= [['Zen Retail','4 store managers',0],['BluePeak','DevOps team',1],['Orbit Finance','2 accountants',5],['Nimbus Tech','5 React developers',6]];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const sum=(rows,i)=>rows.reduce((a,r)=>a+(+r[i]||0),0);
+const count=(id,s)=>db[id].filter(r=>r[r.length-1]===s).length;
+const stats=a=>`<div class="grid">${a.map(([v,l])=>`<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
+
+function find(mk,id){for(const g of Object.values(MODULES[mk].groups))if(g[id])return g[id]}
+function head(t,btn=''){return `<header><div><h2>${esc(t.name)}</h2><p>${esc(t.desc)}</p></div>${btn}</header>`}
+
+function showPicker(){
+  const p=$('#picker');
+  p.innerHTML=`<div class="pop">${location.hash?'<button id="close">×</button>':''}
+  <h2>Welcome to Taranta Platform</h2><p>Select a module to continue</p><div class="mods">${
+  Object.entries(MODULES).filter(([,m])=>tools(m).length).map(([k,m])=>`<button class="m" style="--mc:${m.color}" data-k="${k}">
+   <span class="ic">${m.icon}</span><h3>${m.name}</h3><em>${m.sub}</em>
+   <ul>${tools(m).flatMap(([,a])=>a).map(([,t])=>`<li>${esc(t.name)}</li>`).join('')}</ul>
+   <span class="go">Enter ${m.name} →</span></button>`).join('')}</div></div>`;
+  p.hidden=false;
+  p.querySelectorAll('.m').forEach(b=>b.onclick=()=>{p.hidden=true;location.hash=b.dataset.k;route()});
+  const c=$('#close'); if(c)c.onclick=()=>p.hidden=true;
+}
+
+function route(){
+  $('#modal').hidden=true;
+  let [mk,id]=location.hash.slice(1).split('/');
+  if(!MODULES[mk]){$('#side').innerHTML='';$('#main').innerHTML='';showPicker();return}
+  $('#picker').hidden=true;
+  const m=MODULES[mk];
+  document.documentElement.style.setProperty('--c',m.color);
+  document.documentElement.style.setProperty('--soft',m.soft);
+  if(!tools(m).length){history.replaceState(null,'',location.pathname);return route()}
+  const t=id&&can(id)&&find(mk,id);
+  $('#side').innerHTML=`<h1>TARANTA</h1><div class="mod">${m.icon} ${m.name}</div>
+   <a href="#${mk}" class="${t?'':'on'}">🏠 Module home</a>
+   ${tools(m).map(([g,ts])=>`<h3>${g}</h3>`+ts.map(([k,x])=>`<a href="#${mk}/${k}" class="${k===id?'on':''}">${esc(x.name)}</a>`).join('')).join('')}
+   <h3>PLATFORM</h3><a href="#" id="switch">⇄ Switch module</a>`;
+  $('#switch').onclick=e=>{e.preventDefault();showPicker()};
+  if(!t)home(mk,m); else if(t.view)VIEWS[t.view](t); else table(id,t);
+}
+
+const FLOW=[['CRM • Client requirement','BD creates client record and job requirement.'],['ATS • Candidate sourcing','Recruiter sources candidate and records consent.'],['AI • CV parsing & matching','AI extracts details and suggests job matches; recruiter verifies.'],['Approval workflow','Senior TL screens; Recruitment Manager reviews.'],['Client Portal','Client reviews candidate, schedules interview and gives feedback.'],['Joining confirmation','Candidate joining status is updated in the shared record.'],['HRMS + Targets','Recruiter targets and employee performance are updated.'],['Finance & billing','Invoice queue, service charge and payment follow-up update.'],['Management dashboard','Management sees activity, billings, payments and profitability.']];
+
+function home(mk,m){
+  $('#main').innerHTML=head({name:m.name,desc:m.sub},'<button class="btn ghost" id="sw">⇄ Switch module</button>')+
+   tools(m).map(([g,ts])=>`<h4 style="margin:6px 0 10px">${g}</h4><div class="grid">${
+    ts.map(([k,t])=>`<a class="tool" href="#${mk}/${k}"><b>${esc(t.name)}</b><span>${esc(t.desc)}</span></a>`).join('')}</div>`).join('')+
+   `<div class="card"><h4>How the work flows: candidate to revenue</h4>${FLOW.map(([a,b],i)=>`<div class="step"><i>${i+1}</i><div><b>${a}</b><small>${b}</small></div></div>`).join('')}</div>`;
+  $('#sw').onclick=showPicker;
+}
+
+function table(id,t){
+  $('#main').innerHTML=head(t,'<button class="btn" id="add">+ Add new</button>')+
+   (t.note?`<div class="note">${esc(t.note)}</div>`:'')+
+   stats(t.statuses.map(s=>[count(id,s),s]))+
+   `<div class="card"><input class="search" placeholder="Search..."><table><thead><tr>${t.fields.map(f=>`<th>${esc(f)}</th>`).join('')}<th>Status</th><th>Actions</th></tr></thead><tbody></tbody></table></div>`;
+  const draw=()=>{
+    const q=$('.search').value.toLowerCase();
+    const rows=db[id].map((r,i)=>[r,i]).filter(([r])=>r.join(' ').toLowerCase().includes(q));
+    $('tbody').innerHTML=rows.map(([r,i])=>`<tr>${t.fields.map((f,j)=>`<td>${esc(r[j])}</td>`).join('')}
+     <td><select data-s="${i}">${t.statuses.map(s=>`<option ${s===r[t.fields.length]?'selected':''}>${esc(s)}</option>`).join('')}</select></td>
+     <td><button class="btn sm ghost" data-e="${i}">Edit</button>${id==='agreements'?`<button class="btn sm ghost" data-dl="${i}">Download</button>`:''}<button class="btn sm ghost" data-d="${i}">Delete</button></td></tr>`).join('')
+     ||`<tr><td class="empty" colspan="${t.fields.length+2}">No records</td></tr>`;
+  };
+  draw();
+  $('.search').oninput=draw;
+  $('#add').onclick=()=>form(id,t,null);
+  $('tbody').onchange=e=>{const i=e.target.dataset.s;if(i!==undefined){db[id][i][t.fields.length]=e.target.value;save();table(id,t)}};
+  $('tbody').onclick=e=>{const d=e.target.dataset;
+    if(d.e!==undefined)form(id,t,+d.e);
+    if(d.dl!==undefined){const r=db[id][d.dl],a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([t.fields.map((f,j)=>f+': '+r[j]).join('\n')]));a.download='agreement-'+r[0]+'.txt';a.click()}
+    if(d.d!==undefined){ // two-click delete, no browser dialog
+      if(e.target.dataset.sure){db[id].splice(+d.d,1);save();table(id,t)}
+      else{e.target.dataset.sure=1;e.target.textContent='Click to confirm'}}
+  };
+}
+
+function form(id,t,i,prefill){
+  const r=i===null?(prefill||[]):db[id][i], md=$('#modal');
+  md.innerHTML=`<form><h3>${i===null?'Add to':'Edit'} ${esc(t.name)}</h3>${t.fields.map((f,j)=>{
+    const type=/^(date|from|to)$|date|signed on/i.test(f)?'date':'text';
+    if(OPT[f])return `<label>${esc(f)}</label><select>${OPT[f].map(o=>`<option ${o===r[j]?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+    return `<label>${esc(f)}</label><input type="${type}" value="${esc(r[j]||'')}" ${j===0?'required':''} ${f==='Client ID'?'readonly placeholder="Created automatically"':''}>`}).join('')}
+   <label>Status</label><select>${t.statuses.map(s=>`<option ${s===r[t.fields.length]?'selected':''}>${esc(s)}</option>`).join('')}</select>
+   <p id="err" style="color:#dc2626;margin-top:10px"></p>
+   <div class="row"><button type="button" class="btn ghost" id="cancel">Cancel</button><button class="btn">Save</button></div></form>`;
+  md.hidden=false;
+  $('#cancel').onclick=()=>md.hidden=true;
+  md.querySelector('form').onsubmit=e=>{e.preventDefault();
+    const row=[...md.querySelectorAll('input,select')].map(x=>x.value.trim());
+    if(id==='cvs'&&dupe(row,i)){$('#err').textContent=DUPE;return}
+    if(id==='review'&&!signed(row[2])){$('#err').textContent='Blocked: no signed agreement is stored for this client.';return}
+    if(id==='clients'&&!row[1]){const n=Math.max(0,...db.clients.map(x=>+(String(x[1]).split('-')[1])||0))+1;row[1]=row[0].replace(/[^a-z]/gi,'').slice(0,2).toUpperCase()+'-'+String(n).padStart(4,'0')}
+    if(i===null)db[id].unshift(row);else db[id][i]=row;
+    save();md.hidden=true;table(id,t)};
+}
+
+const DUPE='Duplicate found: a candidate with this email or phone already exists.';
+const digits=v=>String(v||'').replace(/\D/g,'').slice(-10);
+function dupe(row,i){return db.cvs.some((x,k)=>k!==i&&((row[1]&&x[1].toLowerCase()===row[1].toLowerCase())||(digits(row[2]).length===10&&digits(x[2])===digits(row[2]))))}
+function signed(c){return db.agreements.some(a=>a[0].trim().toLowerCase()===String(c).trim().toLowerCase()&&a[3]==='Signed')}
+
+function calc(t,fields,fn,note){
+  $('#main').innerHTML=head(t)+(note?`<div class="note">${note}</div>`:'')+
+   `<div class="card" style="max-width:460px"><h4>Inputs</h4>${fields.map(([l,v])=>`<label>${l}</label><input type="number" min="0" value="${v}">`).join('')}</div><div id="out"></div>`;
+  const run=()=>$('#out').innerHTML=stats(fn(...[...document.querySelectorAll('#main input')].map(x=>+x.value||0)));
+  document.querySelectorAll('#main input').forEach(x=>x.oninput=run);run();
+}
+
+const STAGES=['Prospect','Contacted','Meeting scheduled','Requirement received','Proposal shared','Negotiation','Active client','On hold','Lost'];
+const VIEWS={
+ salary:t=>calc(t,[['Monthly salary (₹)',40000],['Days in month',30],['Unpaid absence days',2],['Sandwich leave days',0],['Late logins this month',4]],(s,d,l,sw,late)=>{
+   const day=d?s/d:0,a=(l+sw)*day,b=Math.floor(late/3)*day/2;
+   return [[inr(day),'Per-day salary'],[inr(a),'Absence deduction'],[inr(b),'Late-login deduction'],[inr(Math.max(0,s-a-b)),'Net payable (before admin approval)']]},'Rule: every 3 late logins in a month deduct half a day. An unpaid absence deducts a full day. Enter sandwich-rule days manually until Taranta supplies the written policy.'),
+ costs:t=>calc(t,[['Total monthly cost (₹)',600000],['Recruiters',8],['CVs processed',900],['Jobs worked',40],['Joinings',12],['Average fee per joining (₹)',75000]],(c,r,cv,j,jo,fee)=>
+   [...[[r,'Recruiter'],[cv,'CV'],[j,'Job'],[jo,'Joining']].map(([n,l])=>[n?inr(c/n):'-','Cost per '+l]),[fee?Math.ceil(c/fee):'-','Break-even joinings']]),
+ pnl:t=>calc(t,[['Billings (₹)',1450000],['Salaries (₹)',620000],['Tools & portals (₹)',120000],['Office & other (₹)',160000]],(b,s,p,o)=>{
+   const c=s+p+o;return [[inr(b),'Billings'],[inr(c),'Total costs'],[inr(b-c),b>=c?'Profit':'Loss'],[b?((b-c)/b*100).toFixed(1)+'%':'-','Margin']]},'🔒 Restricted to CEO and Admin roles.'),
+ bonus:t=>calc(t,[['Target, position value (₹)',10000000],['Closed, joined AND paid (₹)',11600000],['Client fee %',6],['Bonus % of fee above target',10],['Variable pay if target is met (₹)',0],['Replacement adjustment (₹)',0]],(tg,a,fee,p,v,adj)=>{
+   const extra=Math.max(0,a-tg),f=extra*fee/100,b=f*p/100,vp=a>=tg?v:0;return [[tg?(a/tg*100).toFixed(0)+'%':'-','Target achieved'],[inr(extra),'Positions above target'],[inr(f),'Fee on extra positions'],[inr(b),'Bonus above target'],[inr(b+vp-adj),'Total payout']]},'A closure counts only when the candidate has joined and the client has paid. GST is excluded. Bonuses are paid monthly.'),
+ bddash:t=>{$('#main').innerHTML=head(t)+stats([[db.clients.length,'Clients'],[count('clients','Active'),'Active clients'],[db.interactions.length,'Interactions'],[db.interactions.filter(r=>/meeting|in person/i.test(r[2])).length,'Meetings'],[count('followups','Pending'),'Pending follow-ups'],[count('followups','Overdue'),'Overdue follow-ups']])+
+   '<h4 style="margin-bottom:10px">Pipeline stages</h4>'+stats(STAGES.map((s,i)=>[db.pipeline.filter(d=>d[2]===i).length,s]))},
+ mgmt:t=>{$('#main').innerHTML=head(t)+stats([[db.clients.length,'Clients'],[count('agreements','Signed'),'Signed agreements'],[count('jobs','Open'),'Open jobs'],[db.cvs.length,'Candidates'],[inr(sum(db.invoicegen,3)),'Total invoiced'],[count('payments','Overdue'),'Overdue payments']])+
+   `<div class="card"><h4>Team activity</h4><table><thead><tr><th>Employee</th><th>CVs</th><th>Interviews</th><th>Joinings</th><th>Target %</th></tr></thead><tbody>${db.performance.map(r=>`<tr>${r.slice(0,5).map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`},
+ clientdash:t=>{$('#main').innerHTML=head(t)+stats([[count('jobs','Open'),'Open jobs'],[db.review.length,'CVs shared'],[count('feedback','Selected'),'Selections'],[count('feedback','Pending'),'Pending feedback'],[count('interviews','Scheduled'),'Upcoming interviews']])},
+ pipeline:t=>{
+  $('#main').innerHTML=head(t,'<button class="btn" id="add">+ Add lead</button>')+
+   `<div class="kan">${STAGES.map((s,i)=>`<div class="col"><h5>${s}</h5>${db.pipeline.map((d,k)=>d[2]!==i?'':`<div class="deal"><b>${esc(d[0])}</b><small>${esc(d[1])}</small>${i?`<button class="btn sm ghost" data-k="${k}" data-v="-1">←</button>`:''}${i<STAGES.length-1?`<button class="btn sm" data-k="${k}" data-v="1">Move →</button>`:''}</div>`).join('')}</div>`).join('')}</div>`;
+  $('.kan').onclick=e=>{const d=e.target.dataset;if(d.k!==undefined){db.pipeline[d.k][2]+=+d.v;save();VIEWS.pipeline(t)}};
+  $('#add').onclick=()=>{const md=$('#modal');
+   md.innerHTML=`<form><h3>Add lead</h3><label>Company</label><input required><label>Requirement</label><input><div class="row"><button type="button" class="btn ghost" id="cancel">Cancel</button><button class="btn">Save</button></div></form>`;
+   md.hidden=false;$('#cancel').onclick=()=>md.hidden=true;
+   md.querySelector('form').onsubmit=e=>{e.preventDefault();const v=[...md.querySelectorAll('input')].map(x=>x.value);db.pipeline.push([v[0],v[1],0]);save();md.hidden=true;VIEWS.pipeline(t)}};
+ },
+ parsing:t=>{
+  $('#main').innerHTML=head(t)+`<div class="note">Demo parser: it uses simple pattern matching. The live version will call an AI service. A recruiter verifies every result.</div>
+   <div class="card"><h4>Paste CV text</h4><textarea rows="9" id="cv">Meera Joshi
+meera.joshi@example.com
++91 98765 43210
+5 years experience
+Skills: React, JavaScript, Node, CSS</textarea><p style="margin-top:12px"><button class="btn" id="go">Extract details</button></p></div>`;
+  $('#go').onclick=()=>{const s=$('#cv').value,g=re=>(s.match(re)||[])[1]||'';
+   const p=[s.trim().split('\n')[0]||'',g(/([\w.+-]+@[\w-]+\.[\w.-]+)/),g(/(\+?\d[\d\s-]{8,}\d)/),g(/skills?\s*:?\s*(.+)/i),g(/(\d+\+?\s*years?)/i),'New'];
+   form('cvs',find('ats','cvs'),null,p);
+   const f=$('#modal form');f.querySelector('h3').textContent='Verify extracted details';
+   f.onsubmit=e=>{e.preventDefault();const row=[...f.querySelectorAll('input,select')].map(x=>x.value.trim());
+    if(dupe(row,null)){$('#err').textContent=DUPE;return}
+    db.cvs.unshift(row);save();location.hash='ats/cvs'}};
+ },
+ matching:t=>{
+  $('#main').innerHTML=head(t)+`<div class="note">AI assists, people decide. Scores in this demo are based on skill overlap between the job and the CV.</div>
+   <div class="card"><h4>Select a job</h4><select id="job">${db.jobs.map((j,i)=>`<option value="${i}">${esc(j[0])} — ${esc(j[1])}</option>`).join('')}</select></div><div class="card" id="res"></div>`;
+  const run=()=>{const j=db.jobs[$('#job').value];if(!j){$('#res').innerHTML='<p class="empty">Add a job in Job Management first.</p>';return}
+   const words=s=>String(s).toLowerCase().split(/[\s,]+/).filter(Boolean),need=words(j[3]);
+   const list=db.cvs.map(c=>{const has=words(c[3]),hit=need.filter(w=>has.includes(w));return {c,hit,score:need.length?Math.round(hit.length/need.length*100):0}}).sort((a,b)=>b.score-a.score);
+   $('#res').innerHTML=`<h4>Suggested candidates</h4><table><thead><tr><th>Candidate</th><th>Match</th><th>Matching skills</th><th></th></tr></thead><tbody>${list.map((x,i)=>`<tr><td>${esc(x.c[0])}</td><td><span class="badge">${x.score}%</span></td><td>${esc(x.hit.join(', ')||'-')}</td><td><button class="btn sm" data-i="${i}">Send to screening</button></td></tr>`).join('')}</tbody></table>`;
+   $('#res').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;
+    const n=list[i].c[0];
+    if(!db.screening.some(r=>r[0]===n&&r[1]===j[0])){db.screening.unshift([n,j[0],j[4],'Recruiter review']);save()}
+    e.target.textContent='Sent ✓';e.target.disabled=true};
+  };
+  $('#job').onchange=run;run();
+ }
+};
+
+addEventListener('hashchange',route);
+route();
+showPicker();
+</script>
+<script id="workflows">
+/* ===== Workflows from the 10-page product brief ===== */
+const DAY=864e5;
+const iso=d=>new Date(d-new Date(d).getTimezoneOffset()*6e4).toISOString().slice(0,10);
+db.offset ||= 0;
+const now=()=>Date.now()+db.offset*DAY;
+const today=()=>iso(now());
+const stampNow=()=>today()+' '+new Date(now()).toTimeString().slice(0,5);
+const addDays=(d,n)=>iso(new Date(d+'T12:00').getTime()+n*DAY);
+const daysTo=d=>Math.round((new Date(d+'T12:00')-new Date(today()+'T12:00'))/DAY);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const is=(...r)=>role==='CEO / Admin'||r.includes(role);
+const isMgr=()=>is('Recruitment Manager')||(db.backup&&db.backup.role===role&&today()>=db.backup.from&&today()<=db.backup.to);
+const isTL=()=>is('Senior Team Leader')||isMgr();
+const isRec=()=>is('Junior Recruiter','Senior Team Leader','Recruitment Manager');
+const REASONS=['Skills mismatch','Salary too high','Notice period too long','Location mismatch','Not interested','Failed interview','Documents issue','Other'];
+const DOCS=['Passport photo','Selfie','PAN','Other documents'];
+const CONSENT_TEXT='Are you interested? Do you give your consent for Taranta Consultancy to store your CV and share it with the client for this position?';
+
+const A=(o)=>Object.assign({id:uid(),phone:'',email:'',exp:'',skills:'',city:'',ctc:'',expected:'',notice:'',value:0,score:'',stage:'Sourced',since:now(),created:now(),consent:null,docs:[],collect:null,interview:null,split:null,hide:[],history:[],nextFollowUp:''},o);
+db.apps ||= [
+ A({cand:'Rohan Das',job:'React Developer',client:'Nimbus Tech',recruiter:'Aman',tl:'Vikas',phone:'9000000011',email:'rohan@example.com',exp:'3 years',skills:'react, css',city:'Pune',ctc:'7 LPA',expected:'11 LPA',notice:'30 days',value:1100000,score:'67',stage:'TL screening',since:now()-2*DAY,consent:{answer:'Yes',at:today(),text:CONSENT_TEXT}}),
+ A({cand:'Meera Joshi',job:'React Developer',client:'Nimbus Tech',recruiter:'Aman',tl:'Vikas',phone:'9876543210',email:'meera@example.com',exp:'5 years',skills:'react, node',city:'Mumbai',ctc:'10 LPA',expected:'14 LPA',notice:'60 days',value:1400000,score:'90',stage:'Submitted',stamp:{at:stampNow(),by:'Recruitment Manager'},consent:{answer:'Yes',at:today(),text:CONSENT_TEXT}}),
+ A({cand:'Pooja Iyer',job:'Accountant',client:'Orbit Finance',recruiter:'Riya',tl:'Vikas',phone:'9000000033',email:'pooja@example.com',exp:'6 years',skills:'tally, gst',city:'Jaipur',ctc:'4 LPA',expected:'6 LPA',notice:'15 days',value:600000,score:'100',stage:'Manager review',consent:{answer:'Yes',at:today(),text:CONSENT_TEXT}})
+];
+db.jobx ||= {};          // per-job: required docs, post drafts, created date
+db.invx ||= [];          // invoices raised from joinings
+db.terms ||= {'Nimbus Tech':{type:'Percentage',value:8.33,gst:18,days:30,guarantee:90,bd:'Neha',agreement:'1-year',expiry:addDays(today(),55),approved:true,override:false}};
+db.tg ||= [{id:uid(),person:'Aman',kind:'Recruiter',period:'Monthly',target:2000000,slabs:'600000:5000, 1200000:12000, 1800000:20000',variable:0,pct:0,topup:0},
+           {id:uid(),person:'Neha',kind:'BD',period:'Quarterly',target:10000000,slabs:'',variable:25000,pct:10,topup:0}];
+db.adj ||= [];           // bonus adjustments from replacements
+db.costList ||= [['Salaries',450000],['Rent',60000],['Electricity',8000],['Internet',3000],['SIM cards',2500],['Microsoft licences',9000],['LinkedIn Premium',7000],['Job posts',15000],['Travel',10000],['Marketing',20000]].map(([name,amount])=>({id:uid(),name,amount,on:true}));
+db.sources ||= [{id:uid(),name:'Naukri',price:120000,months:12,credits:6000,mails:20000,logins:2,extra:15000,on:true}];
+db.staff ||= ['Aman','Riya','Vikas','Neha'].map(name=>({name,active:true}));
+db.notes ||= []; db.msgs ||= []; db.audit ||= []; db.cvlog ||= [];
+db.pay ||= {};
+save();
+
+const audit=t=>{db.audit.unshift({at:stampNow(),role,text:t});db.audit.length=Math.min(db.audit.length,500)};
+const notify=(to,text)=>db.notes.unshift({at:stampNow(),to,text});
+const message=(channel,to,text)=>db.msgs.unshift({at:stampNow(),channel,to,text});
+const done=()=>{save();route()};
+const btn=(act,id,label,ghost)=>`<button class="btn sm${ghost?' ghost':''}" data-act="${act}" data-id="${esc(id)}">${esc(label)}</button>`;
+const tbl=(cols,rows,empty='Nothing here yet')=>`<table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):`<tr><td class="empty" colspan="${cols.length}">${empty}</td></tr>`}</tbody></table>`;
+const card=(title,html)=>`<div class="card"><h4>${title}</h4>${html}</div>`;
+const page=(t,html,b='')=>{$('#main').innerHTML=head(t,b)+html};
+const badge=(t,red)=>`<span class="badge"${red?' style="background:#fee2e2;color:#b91c1c"':''}>${esc(t)}</span>`;
+
+/* modal form: fields = [{k,l,type,opts,v,req}]; cb returns an error string to keep it open */
+function ask(title,fields,cb,note){
+ const md=$('#modal');
+ md.innerHTML=`<form><h3>${esc(title)}</h3>${note?`<p class="note" style="margin-top:12px">${esc(note)}</p>`:''}${fields.map(f=>{
+  const a=`name="${f.k}" ${f.req?'required':''}`;
+  return `<label>${esc(f.l)}</label>`+(f.opts?`<select ${a}>${f.opts.map(o=>`<option ${String(o)===String(f.v)?'selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input ${a} type="${f.type||'text'}" step="any" value="${esc(f.v??'')}">`)}).join('')}
+  <p id="err" style="color:#dc2626;margin-top:10px"></p>
+  <div class="row"><button type="button" class="btn ghost" id="cancel">Cancel</button><button class="btn">Save</button></div></form>`;
+ md.hidden=false;
+ $('#cancel').onclick=()=>md.hidden=true;
+ md.querySelector('form').onsubmit=e=>{e.preventDefault();
+  const v={};for(const f of fields)v[f.k]=e.target.elements[f.k].value.trim();
+  const err=cb(v); if(err){$('#err').textContent=err;return}
+  md.hidden=true;done()};
+}
+const ACT={};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&b.tagName!=='SELECT')ACT[b.dataset.act](b.dataset.id,b)});
+
+/* ---------- rules ---------- */
+const app_=id=>db.apps.find(a=>a.id===id);
+const jobKey=(job,client)=>job+' | '+client;
+const jx=k=>db.jobx[k] ||= {docs:[],posts:{},created:now()};
+const invOf=a=>db.invx.find(i=>i.app===a.id);
+const holdFor=c=>!(db.terms[c]||{}).override&&db.invx.some(i=>i.client===c&&i.status==='Sent'&&daysTo(i.due)<-5);
+const clientNames=()=>[...new Set([...db.clients.map(c=>c[0]),...db.jobs.map(j=>j[1])])];
+function blockers(a){
+ const b=[];
+ if(!signed(a.client))b.push('no signed agreement is stored for '+a.client);
+ if(!a.consent||a.consent.answer!=='Yes')b.push('candidate consent is missing');
+ const miss=jx(jobKey(a.job,a.client)).docs.filter(d=>!a.docs.includes(d));
+ if(miss.length)b.push('mandatory documents missing: '+miss.join(', '));
+ if(holdFor(a.client))b.push('hirings for this client are on hold for an unpaid invoice');
+ return b;
+}
+function move(a,stage,what){a.history.unshift({at:stampNow(),by:role,text:what||stage});a.stage=stage;a.since=now();audit(a.cand+': '+(what||stage))}
+const deny=who=>ask('Not allowed for your role',[],()=>null,'This step is for: '+who+'. You are viewing as '+role+'.');
+
+/* ---------- candidate pipeline ---------- */
+const newAppFields=()=>[{k:'cand',l:'Candidate name',req:1},{k:'phone',l:'Phone'},{k:'email',l:'Email'},{k:'jobk',l:'Job',opts:db.jobs.map(j=>jobKey(j[0],j[1]))},{k:'exp',l:'Experience'},{k:'skills',l:'Skills'},{k:'city',l:'City'},{k:'ctc',l:'Current salary'},{k:'expected',l:'Expected salary'},{k:'notice',l:'Notice period'},{k:'value',l:'Position value, annual salary (₹)',type:'number',req:1}];
+ACT.newApp=()=>{if(!isRec())return deny('Recruitment team');ask('Source a candidate',newAppFields(),v=>{
+ const j=db.jobs.find(j=>jobKey(j[0],j[1])===v.jobk); if(!j)return 'Add a job first.';
+ if(db.apps.some(a=>a.job===j[0]&&a.client===j[1]&&((v.email&&a.email.toLowerCase()===v.email.toLowerCase())||(digits(v.phone).length===10&&digits(a.phone)===digits(v.phone)))))return 'This person is already sourced for this job.';
+ delete v.jobk; v.value=+v.value||0;
+ db.apps.unshift(A({...v,job:j[0],client:j[1],recruiter:j[4],tl:j[5]}));
+ if(!dupe(['',v.email,v.phone],null))db.cvs.unshift([v.cand,v.email,v.phone,v.skills,v.exp,'New']);
+ audit('Sourced '+v.cand);
+})};
+ACT.consent=id=>{const a=app_(id);if(!isRec())return deny('Recruitment team');
+ const j=db.jobs.find(j=>j[0]===a.job&&j[1]===a.client)||[];
+ ask('Send consent request',[{k:'channel',l:'Send by',opts:['Email','WhatsApp','Email + WhatsApp']},{k:'email',l:'Email (check and correct)',v:a.email},{k:'phone',l:'Phone (check and correct)',v:a.phone}],v=>{
+  a.email=v.email;a.phone=v.phone;a.consent={answer:'Waiting',at:stampNow(),text:CONSENT_TEXT};
+  message(v.channel,a.cand,`${a.job}. Location: ${j[6]||'-'}. Salary range: ${j[7]||'-'}. ${CONSENT_TEXT}`);
+ },'Simulated: the message is logged under Messages and alerts, nothing leaves this browser.')};
+ACT.answer=id=>{const a=app_(id);ask('Candidate secure link (simulated)',[{k:'ans',l:'Candidate answers',opts:['Yes','No']}],v=>{a.consent={answer:v.ans,at:stampNow(),text:CONSENT_TEXT};audit(a.cand+' answered consent: '+v.ans)},CONSENT_TEXT)};
+ACT.docs=id=>{const a=app_(id);if(!isRec())return deny('Recruitment team');
+ if(!a.consent||a.consent.answer!=='Yes')return ask('Consent first',[],()=>null,'Documents can only be collected after the candidate has given consent.');
+ ask('Documents received by secure upload',DOCS.map((d,n)=>({k:'d'+n,l:d,opts:['Not received','Received'],v:a.docs.includes(d)?'Received':'Not received'})),v=>{a.docs=DOCS.filter((d,n)=>v['d'+n]==='Received');audit('Documents updated for '+a.cand)})};
+ACT.toTL=id=>{const a=app_(id);if(!isRec())return deny('Recruitment team');
+ if(!a.consent||a.consent.answer!=='Yes')return ask('Consent first',[],()=>null,'Record the candidate’s consent before sending for approval.');
+ move(a,'TL screening','Sent for approval');notify(a.tl,a.cand+' is waiting for your screening');done()};
+ACT.tlPass=id=>{const a=app_(id);if(!isTL())return deny('Senior Team Leader');
+ ask('Senior TL screening',[{k:'score',l:'AI match score % (suggestion only)',type:'number',v:a.score}],v=>{a.score=v.score;move(a,'Manager review','Passed TL screening');notify('Recruitment Manager',a.cand+' is waiting for your review')},'AI ranks and suggests. You make the decision.')};
+ACT.virtual=id=>{const a=app_(id);if(!isMgr())return deny('Recruitment Manager or backup approver');move(a,'Virtual screening','Virtual screening round requested');notify(a.recruiter,'Arrange a virtual screening for '+a.cand);done()};
+ACT.virtualDone=id=>{const a=app_(id);if(!isTL())return deny('Team Leader or Manager');
+ ask('Virtual screening result',[{k:'rec',l:'Consent to record the call?',opts:['Yes, recorded','No, not recorded']},{k:'notes',l:'Transcript or notes'}],v=>{a.virtual=v;move(a,'Manager review','Virtual screening done ('+v.rec+')')})};
+ACT.submit=id=>{const a=app_(id);if(!isMgr())return deny('Recruitment Manager or backup approver');
+ const b=blockers(a); if(b.length)return ask('Submission blocked',[],()=>null,b.join('. ')+'.');
+ a.stamp={at:stampNow(),by:role};move(a,'Submitted','Submitted to client, awaiting feedback');
+ message('Email',a.client,'A candidate for '+a.job+' is ready for review in your portal.');
+ [a.recruiter,a.tl].forEach(p=>notify(p,a.cand+': Submitted, awaiting feedback'));done()};
+ACT.reject=id=>{const a=app_(id);if(!isTL())return deny('Team Leader or Manager');
+ ask('Reject '+a.cand,[{k:'r',l:'Reason (required)',opts:['Choose a reason',...REASONS]}],v=>{if(!REASONS.includes(v.r))return 'Choose a rejection reason.';a.reason=v.r;move(a,'Rejected','Rejected: '+v.r)})};
+ACT.offer=id=>{const a=app_(id);if(!isRec())return deny('Recruitment team');
+ ask('Offer to joining',[{k:'next',l:'Next follow-up with candidate',type:'date',req:1,v:a.nextFollowUp||addDays(today(),3)},{k:'letter',l:'Offer letter file name (from client)',v:a.letter||''}],v=>{a.nextFollowUp=v.next;a.letter=v.letter;audit('Joining follow-up set for '+a.cand)})};
+ACT.joined=id=>{const a=app_(id);if(!isRec())return deny('Recruitment team');
+ ask('Confirm joining',[{k:'d',l:'Joining date',type:'date',req:1,v:a.joinDate||today()}],v=>{
+  a.joinDate=v.d;a.nextFollowUp='';move(a,'Joined');
+  const t=db.terms[a.client],fee=t&&t.approved?Math.round(t.type==='Flat fee'?+t.value:a.value*t.value/100):0;
+  if(!invOf(a))db.invx.unshift({id:uid(),app:a.id,client:a.client,cand:a.cand,joinDate:v.d,fee,gst:t?+t.gst:18,status:'To invoice',due:'',paidOn:''});
+  const job=db.jobs.find(j=>j[0]===a.job&&j[1]===a.client);
+  if(a.replacementFor){const old=app_(a.replacementFor);if(old){move(old,'Replaced','Replaced by '+a.cand);db.adj.forEach(x=>{if(x.app===old.id)x.cancelled=true})}if(job&&job[8]==='Replacement - priority')job[8]='Open'}
+  const cv=db.cvs.find(c=>(a.email&&c[1].toLowerCase()===a.email.toLowerCase()));if(cv)cv[5]='Joined';
+  notify('Accounts',a.cand+' joined '+a.client+'. Invoice reminder will fire on day 20.');
+ })};
+ACT.left=id=>{const a=app_(id);if(!isTL())return deny('Team Leader or Manager');
+ const g=+((db.terms[a.client]||{}).guarantee||90);
+ ask('Replacement required',[{k:'due',l:'Replacement due date',type:'date',req:1,v:addDays(today(),15)},{k:'adj',l:'Bonus to adjust next month (₹, 0 if none)',type:'number',v:0}],v=>{
+  if(daysTo(addDays(a.joinDate,g))<0)return 'The '+g+'-day replacement guarantee for this client has ended.';
+  a.replaceDue=v.due;move(a,'Replacement required');
+  if(+v.adj>0)db.adj.push({id:uid(),app:a.id,person:a.recruiter,amount:+v.adj,month:today().slice(0,7),cancelled:false});
+  const job=db.jobs.find(j=>j[0]===a.job&&j[1]===a.client);if(job)job[8]='Replacement - priority';
+  [a.recruiter,a.tl,'Recruitment Manager'].forEach(p=>notify(p,'TOP PRIORITY: replacement for '+a.cand+' due '+v.due));
+ },'Guarantee for this client: '+g+' days. A paid bonus is not taken back.')};
+ACT.findReplacement=id=>{const old=app_(id);if(!isRec())return deny('Recruitment team');
+ ask('Source a replacement for '+old.cand,[{k:'cand',l:'Candidate name',req:1},{k:'phone',l:'Phone'},{k:'email',l:'Email'}],v=>{db.apps.unshift(A({...v,job:old.job,client:old.client,recruiter:old.recruiter,tl:old.tl,value:old.value,replacementFor:old.id}));audit('Replacement sourced for '+old.cand)})};
+ACT.split=id=>{const a=app_(id);if(!isRec())return deny('Recruitment team');
+ ask('Split credit',[{k:'with',l:'Second recruiter',opts:db.staff.filter(s=>s.active&&s.name!==a.recruiter).map(s=>s.name)},{k:'pct',l:'Their share (%)',type:'number',req:1,v:30}],v=>{
+  if(!(+v.pct>0&&+v.pct<100))return 'Share must be between 1 and 99.';
+  a.split={with:v.with,pct:+v.pct,ok:false};notify('Admin','Confirm split credit on '+a.cand)},'The sourcing recruiter ('+a.recruiter+') owns the position. Admin must confirm a split.')};
+ACT.splitOk=id=>{const a=app_(id);if(!is())return deny('CEO / Admin');a.split.ok=true;audit('Split credit confirmed for '+a.cand);done()};
+ACT.cv=id=>{const a=app_(id);db.cvlog.unshift({at:stampNow(),who:role,cand:a.cand});save();
+ const md=$('#modal');md.innerHTML=`<form><h3>${esc(a.cand)}</h3><p style="margin:12px 0;line-height:1.8">${[['Phone',a.phone],['Email',a.email],['Experience',a.exp],['Skills',a.skills],['City',a.city],['Current',a.ctc],['Expected',a.expected],['Notice',a.notice],['Consent',a.consent?a.consent.answer+' ('+a.consent.at+')':'Not asked']].map(([k,x])=>`<b>${k}:</b> ${esc(x||'-')}`).join('<br>')}</p>
+ <h4>History</h4><p style="margin-top:8px;line-height:1.7">${a.history.map(h=>esc(h.at+' · '+h.text+' · '+h.by)).join('<br>')||'No activity yet'}</p><p class="note" style="margin-top:14px">This view has been logged.</p>
+ <div class="row"><button type="button" class="btn" id="cancel">Close</button></div></form>`;
+ md.hidden=false;$('#cancel').onclick=()=>md.hidden=true};
+
+function appActions(a){
+ const b=[btn('cv',a.id,'View',1)],s=a.stage;
+ if(s==='Sourced'){b.push(btn('consent',a.id,'Send consent'));if(a.consent&&a.consent.answer==='Waiting')b.push(btn('answer',a.id,'Open candidate link'));b.push(btn('docs',a.id,'Documents',1),btn('toTL',a.id,'Send for approval'))}
+ if(s==='TL screening')b.push(btn('tlPass',a.id,'TL approve'),btn('reject',a.id,'Reject',1));
+ if(s==='Manager review')b.push(btn('submit',a.id,'Submit to client'),btn('virtual',a.id,'Ask virtual round',1),btn('docs',a.id,'Documents',1),btn('reject',a.id,'Reject',1));
+ if(s==='Virtual screening')b.push(btn('virtualDone',a.id,'Record result'),btn('reject',a.id,'Reject',1));
+ if(s==='Selected')b.push(btn('offer',a.id,'Joining follow-up',1),btn('joined',a.id,'Mark joined'));
+ if(s==='Joined')b.push(btn('left',a.id,'Candidate left',1));
+ if(s==='Replacement required')b.push(btn('findReplacement',a.id,'Source replacement'));
+ if(a.split&&!a.split.ok)b.push(btn('splitOk',a.id,'Confirm split'));
+ else if(!a.split&&!['Rejected','Replaced'].includes(s))b.push(btn('split',a.id,'Split credit',1));
+ return b.join('');
+}
+VIEWS.wfPipeline=t=>{
+ const n=s=>db.apps.filter(a=>a.stage===s).length;
+ page(t,stats(['Sourced','TL screening','Manager review','Submitted','Selected','Joined'].map(s=>[n(s),s]))+
+  card('All candidates on jobs',tbl(['Candidate','Job / client','Owner','Stage','Checks','Actions'],db.apps.map(a=>[
+   `<b>${esc(a.cand)}</b>`,esc(a.job)+'<br><small>'+esc(a.client)+'</small>',esc(a.recruiter)+(a.split?`<br><small>${a.split.pct}% ${esc(a.split.with)} ${a.split.ok?'✓':'(awaiting Admin)'}</small>`:''),
+   badge(a.stage,['Rejected','Replacement required'].includes(a.stage))+(a.reason?`<br><small>${esc(a.reason)}</small>`:'')+(a.replaceDue&&a.stage==='Replacement required'?`<br><small>Due ${esc(a.replaceDue)}</small>`:''),
+   `<small>Consent: ${esc(a.consent?a.consent.answer:'not asked')}<br>Docs: ${a.docs.length}/4${a.stamp?'<br>Sent '+esc(a.stamp.at)+' by '+esc(a.stamp.by):''}</small>`,appActions(a)])))
+ ,'<button class="btn" data-act="newApp">+ Source candidate</button>')};
+
+/* ---------- jobs: assignment, mandatory docs, post drafts ---------- */
+const PORTALS=['WhatsApp','LinkedIn','Naukri','Indeed','Apna'];
+ACT.assignTL=i=>{if(!isMgr())return deny('Recruitment Manager');const j=db.jobs[i];ask('Assign to Team Leader',[{k:'p',l:'Team Leader',opts:db.staff.filter(s=>s.active).map(s=>s.name),v:j[5]}],v=>{j[5]=v.p;jx(jobKey(j[0],j[1])).created=now();notify(v.p,'Job assigned to you: '+j[0]+' for '+j[1]);audit('Assigned '+j[0]+' to TL '+v.p)})};
+ACT.assignRec=i=>{if(!isTL())return deny('Senior Team Leader');const j=db.jobs[i];ask('Assign to recruiter',[{k:'p',l:'Recruiter',opts:db.staff.filter(s=>s.active).map(s=>s.name),v:j[4]}],v=>{j[4]=v.p;notify(v.p,'Job assigned to you: '+j[0]+' for '+j[1]);message('Email',v.p,'New job assigned: '+j[0]+' for '+j[1]);audit('Assigned '+j[0]+' to recruiter '+v.p)})};
+ACT.jobDocs=i=>{if(!isMgr())return deny('Recruitment Manager');const j=db.jobs[i],x=jx(jobKey(j[0],j[1]));ask('Documents required before sharing',DOCS.map((d,n)=>({k:'d'+n,l:d,opts:['Not required','Mandatory'],v:x.docs.includes(d)?'Mandatory':'Not required'})),v=>{x.docs=DOCS.filter((d,n)=>v['d'+n]==='Mandatory')})};
+ACT.post=id=>{const [i,p]=id.split(':'),j=db.jobs[i],x=jx(jobKey(j[0],j[1])),st=x.posts[p]||'Draft';
+ const text=`Hiring: ${j[0]} (${j[2]} positions) | ${j[6]||'Location on request'} | ${j[7]||'Salary on request'} | Skills: ${j[3]} | Apply: careers@tarantaconsultancy.com`;
+ ask(p+' draft',[{k:'text',l:'Post text (edit, then copy)',v:x.posts[p+'_text']||text},{k:'st',l:'Status',opts:['Draft','Approved','Posted'],v:st}],v=>{
+  if(v.st!==st&&v.st!=='Draft'&&!isMgr())return 'Only Admin or the Recruitment Manager can approve a post.';
+  if(v.st==='Posted'&&st==='Draft')return 'Approve the draft before marking it posted.';
+  if(v.text!==(x.posts[p+'_text']||text)&&v.st===st)v.st='Draft';
+  x.posts[p]=v.st;x.posts[p+'_text']=v.text;audit(p+' post for '+j[0]+': '+v.st)},'Direct posting needs the portal integrations. This gives you a copy-ready draft.')};
+VIEWS.wfJobs=t=>page(t,card('Jobs',tbl(['Job / client','Team Leader','Recruiter','Mandatory docs','Job post drafts'],db.jobs.map((j,i)=>{const x=jx(jobKey(j[0],j[1]));return [
+ `<b>${esc(j[0])}</b><br><small>${esc(j[1])}</small> ${j[8]==='Replacement - priority'?badge('Replacement - priority',1):''}`,
+ esc(j[5]||'-')+'<br>'+btn('assignTL',i,'Assign TL',1),esc(j[4]||'-')+'<br>'+btn('assignRec',i,'Assign recruiter',1),
+ esc(x.docs.join(', ')||'None')+'<br>'+btn('jobDocs',i,'Change',1),
+ PORTALS.map(p=>btn('post',i+':'+p,p+' · '+(x.posts[p]||'Draft'),x.posts[p]!=='Posted')).join('')]}),'Add a job in Job Management first')));
+
+/* ---------- interviews and post-shortlist documents ---------- */
+ACT.arrange=id=>{const a=app_(id);if(!isRec())return deny('Recruiter');ask('Arrange interview',[{k:'where',l:'Location or meeting link',req:1}],v=>{a.interview.where=v.where;a.interview.status='Arranged';
+ message('Email + WhatsApp',a.cand,`Interview confirmed: ${a.interview.date} ${a.interview.time}, ${a.interview.mode}. ${v.where}`);notify(a.tl,'Interview with '+a.cand+' is ready to hand over');audit('Interview arranged for '+a.cand)})};
+ACT.handover=id=>{const a=app_(id);if(!isRec())return deny('Recruiter');a.interview.status='With Senior TL';notify(a.tl,'Interview handed over to you: '+a.cand);audit('Interview handed to TL: '+a.cand);done()};
+ACT.intDone=id=>{const a=app_(id);if(!isTL())return deny('Senior Team Leader');a.interview.status='Completed, feedback requested';message('Email',a.client,'Please share your feedback on '+a.cand+' in the portal.');audit('Interview completed: '+a.cand);done()};
+ACT.docPrep=id=>{const a=app_(id);if(!isTL())return deny('Senior Team Leader');a.collect='Waiting for manager approval';notify('Recruitment Manager','Approve document request for '+a.cand);done()};
+ACT.docApprove=id=>{const a=app_(id);if(!isMgr())return deny('Recruitment Manager or backup approver');a.collect='Upload link sent';message('Email + WhatsApp',a.cand,'Please upload your passport photo, selfie, PAN and other documents using your secure link.');audit('Document request approved for '+a.cand);done()};
+VIEWS.wfInterviews=t=>{
+ const iv=db.apps.filter(a=>a.interview),dc=db.apps.filter(a=>a.collect);
+ page(t,card('Client interview requests',tbl(['Candidate','Client','When','Status','Next step'],iv.map(a=>{const s=a.interview.status;return [esc(a.cand),esc(a.client),esc(a.interview.date+' '+a.interview.time+' · '+a.interview.mode),badge(s),
+  s==='Requested'?btn('arrange',a.id,'Arrange'):s==='Arranged'?btn('handover',a.id,'Hand over to Senior TL'):s==='With Senior TL'?btn('intDone',a.id,'Mark interview done'):'Waiting for client feedback']}),'No interview requests. A client creates one from the Client Portal.'))+
+ card('Document collection after shortlisting',tbl(['Candidate','Client','Status','Next step'],dc.map(a=>[esc(a.cand),esc(a.client),badge(a.docs.length===4?'Complete':a.collect),
+  a.collect==='Requested by client'?btn('docPrep',a.id,'Prepare + send for approval'):a.collect==='Waiting for manager approval'?btn('docApprove',a.id,'Approve + send upload link'):btn('docs',a.id,'Candidate uploads (simulated)')+(isRec()&&a.stage==='Selected'?btn('offer',a.id,'Attach offer letter',1):'')]),'No requests. A client starts this with "Collect documentation" after shortlisting.')))};
+
+/* ---------- client portal ---------- */
+let portalClient='';
+ACT.pShort=id=>{const a=app_(id);move(a,'Shortlisted','Shortlisted by client');[a.recruiter,a.tl].forEach(p=>notify(p,a.client+' shortlisted '+a.cand));done()};
+ACT.pAlign=id=>{const a=app_(id);ask('Align interview',[{k:'date',l:'Date',type:'date',req:1,v:addDays(today(),2)},{k:'time',l:'Time',type:'time',req:1,v:'15:00'},{k:'mode',l:'Format',opts:['Virtual','Face-to-face']}],v=>{
+ if(daysTo(v.date)<0)return 'Pick today or a later date.';
+ a.interview={...v,status:'Requested'};['Recruitment Manager',a.tl,a.recruiter].forEach(p=>notify(p,a.client+' requested an interview with '+a.cand));audit('Interview requested for '+a.cand)})};
+ACT.pFeedback=id=>{const a=app_(id);ask('Feedback',[{k:'res',l:'Result',opts:['Selected','Rejected']},{k:'salary',l:'Salary offered'},{k:'join',l:'Joining date',type:'date'},{k:'reason',l:'If rejected, reason',opts:['Not applicable',...REASONS]},{k:'comments',l:'Comments'}],v=>{
+ if(v.res==='Rejected'&&!REASONS.includes(v.reason))return 'Choose a rejection reason.';
+ a.feedback=v;if(v.res==='Rejected')a.reason=v.reason;if(v.join)a.joinDate=v.join;
+ move(a,v.res,v.res+' by client');[a.recruiter,a.tl,'Recruitment Manager'].forEach(p=>notify(p,a.client+': '+a.cand+' '+v.res))})};
+ACT.pCollect=id=>{const a=app_(id);a.collect='Requested by client';['Recruitment Manager',a.tl].forEach(p=>{notify(p,a.client+' asked to collect documents for '+a.cand);message('Email',p,'Collect documentation: '+a.cand)});done()};
+ACT.pInvoice=id=>{const i=db.invx.find(x=>x.id===id);i.requested=stampNow();['CEO','Accounts'].forEach(p=>notify(p,i.client+' requested the invoice for '+i.cand+' (target: within 60 minutes)'));done()};
+ACT.visibility=id=>{const a=app_(id);if(!isMgr())return deny('Recruitment Manager');const F=['Experience','Skills','Current salary','Expected salary','Notice period','City'];
+ ask('What the client can see',F.map((f,n)=>({k:'f'+n,l:f,opts:['Show','Hide'],v:a.hide.includes(f)?'Hide':'Show'})),v=>{a.hide=F.filter((f,n)=>v['f'+n]==='Hide')},'Phone, email and PAN are always hidden from clients.')};
+const AFTER=['Shortlisted','Selected','Joined','Replacement required','Replaced'];
+VIEWS.wfPortal=t=>{
+ const cs=clientNames(); if(!cs.includes(portalClient))portalClient=cs[0]||'';
+ const c=portalClient,shared=db.apps.filter(a=>a.client===c&&a.stamp),inv=db.invx.filter(i=>i.client===c&&['Sent','Paid'].includes(i.status)||i.client===c&&i.status==='To invoice');
+ const jobs=db.jobs.filter(j=>j[1]===c),cnt=f=>shared.filter(f).length;
+ const info=a=>{const rows=[['Experience',a.exp],['Skills',a.skills],['Current salary',a.ctc],['Expected salary',a.expected],['Notice period',a.notice],['City',a.city]].filter(([k])=>!a.hide.includes(k));return `<small>${rows.map(([k,x])=>k+': '+esc(x||'-')).join('<br>')}</small>`};
+ const acts=a=>{const b=[];if(a.stage==='Submitted')b.push(btn('pShort',a.id,'Shortlist'),btn('pFeedback',a.id,'Feedback',1));
+  if(a.stage==='Shortlisted'){if(!a.interview)b.push(btn('pAlign',a.id,'Align interview'));b.push(btn('pFeedback',a.id,'Give feedback'))}
+  if(['Shortlisted','Selected'].includes(a.stage)&&!a.collect)b.push(btn('pCollect',a.id,'Collect documentation',1));
+  if(role!=='Client')b.push(btn('visibility',a.id,'Manager: visible fields',1));return b.join('')};
+ page(t,`<div class="card"><label style="margin-top:0">Portal for client (demo switch)</label><select id="pc" style="max-width:320px">${cs.map(x=>`<option ${x===c?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`+
+  (holdFor(c)?'<div class="note" style="background:#fee2e2;border-color:#dc2626;color:#991b1b"><b>Your future hirings are on hold.</b> An invoice is unpaid past its last reminder.</div>':'')+
+  inv.filter(i=>i.status==='Sent').map(i=>`<div class="note">🔔 Invoice for ${esc(i.cand)}: ${daysTo(i.due)>=0?daysTo(i.due)+' days remaining':Math.abs(daysTo(i.due))+' days overdue'} (due ${esc(i.due)})</div>`).join('')+
+  stats([[jobs.length,'Jobs given'],[jobs.reduce((s,j)=>s+(+j[2]||0),0),'Positions'],[shared.length,'CVs shared'],[cnt(a=>a.stage!=='Submitted'),'Reviewed'],[cnt(a=>['Selected','Joined'].includes(a.stage)),'Selected'],[cnt(a=>a.stage==='Rejected'),'Rejected'],[cnt(a=>['Submitted','Shortlisted'].includes(a.stage)),'Feedback pending']])+
+  card('Candidates',tbl(['Candidate','Job','Details','Status','Actions'],shared.map((a,n)=>[AFTER.includes(a.stage)?`<b>${esc(a.cand)}</b><br><small>Full CV unlocked</small>`:`<b>Candidate ${shared.length-n}</b><br><small>Name shown after shortlisting</small>`,esc(a.job),info(a),badge(a.stage)+(a.interview?`<br><small>Interview: ${esc(a.interview.date)}</small>`:''),acts(a)]),'No candidates have been shared with this client yet'))+
+  card('Invoices',tbl(['Candidate','Status','Due',''],inv.map(i=>[esc(i.cand),badge(i.status==='To invoice'?(i.requested?'Requested':'Not issued yet'):i.status),esc(i.due||'-'),i.status==='To invoice'&&!i.requested?btn('pInvoice',i.id,'Request invoice'):'']),'No invoices'))+
+  card('Agreement and terms',tbl(['Terms','Signed on','Status'],db.agreements.filter(g=>g[0]===c).map(g=>[esc(g[1]),esc(g[2]),badge(g[3])]),'No agreement stored')));
+ $('#pc').onchange=e=>{portalClient=e.target.value;route()};
+};
+
+/* ---------- fee terms ---------- */
+ACT.terms=c=>{if(!is('BD Executive / Manager'))return deny('BD or Admin');const x=db.terms[c]||{};
+ ask('Fee terms: '+c,[{k:'type',l:'Fee type',opts:['Percentage','Flat fee'],v:x.type},{k:'value',l:'Percentage, or flat fee in ₹',type:'number',req:1,v:x.value},{k:'gst',l:'GST %',type:'number',req:1,v:x.gst??18},{k:'days',l:'Payment days',type:'number',req:1,v:x.days??30},{k:'guarantee',l:'Replacement guarantee (30 to 90 days)',type:'number',req:1,v:x.guarantee??90},{k:'agreement',l:'Agreement type',opts:['C2C','C2H','1-year'],v:x.agreement},{k:'expiry',l:'Contract expiry date',type:'date',v:x.expiry},{k:'bd',l:'BD owner',opts:db.staff.filter(s=>s.active).map(s=>s.name),v:x.bd}],v=>{
+  if(v.guarantee<30||v.guarantee>90)return 'The guarantee must be between 30 and 90 days.';
+  if(!(v.value>0)||v.gst<0||v.days<0)return 'Enter valid positive numbers.';
+  db.terms[c]={...v,approved:false,override:x.override||false};notify('Admin','Approve fee terms for '+c);audit('Fee terms entered for '+c)})};
+ACT.termsOk=c=>{if(!is())return deny('CEO / Admin');db.terms[c].approved=true;
+ db.invx.forEach(i=>{if(i.client===c&&i.status==='To invoice'&&!i.fee){const a=app_(i.app),t=db.terms[c];i.fee=Math.round(t.type==='Flat fee'?+t.value:a.value*t.value/100);i.gst=+t.gst}});
+ audit('Fee terms approved for '+c);
+ if(!signed(c))notify('Admin','Store the signed agreement for '+c+' before creating their portal login');done()};
+VIEWS.wfTerms=t=>page(t,'<div class="note">BD enters the terms, Admin approves them. No agreement, no submission: once the signed agreement is stored, Admin or CEO is prompted to create the client’s login.</div>'+
+ card('Clients',tbl(['Client','Fee','GST','Pay in','Guarantee','Type / expiry','Status','Actions'],clientNames().map(c=>{const x=db.terms[c];return [`<b>${esc(c)}</b><br><small>${signed(c)?'✓ Agreement signed: create client login':'No signed agreement'}</small>`,
+  x?esc(x.type==='Flat fee'?inr(x.value):x.value+'%'):'-',x?esc(x.gst+'%'):'-',x?esc(x.days+' days'):'-',x?esc(x.guarantee+' days'):'-',x?esc(x.agreement+' / '+(x.expiry||'-')):'-',badge(!x?'Not set':x.approved?'Approved':'Awaiting Admin',x&&!x.approved),btn('terms',c,x?'Edit':'Enter terms',1)+(x&&!x.approved?btn('termsOk',c,'Approve'):'')]}))));
+
+/* ---------- invoicing and payments ---------- */
+const inv_=id=>db.invx.find(i=>i.id===id);
+ACT.invSend=id=>{if(!is())return deny('CEO / Admin or accounts');const i=inv_(id),t=db.terms[i.client];
+ if(!t||!t.approved)return ask('Fee terms needed',[],()=>null,'Admin must approve fee terms for '+i.client+' before an invoice can be sent.');
+ ask('Approve and send invoice',[{k:'fee',l:'Fee before GST (₹)',type:'number',req:1,v:i.fee},{k:'addr',l:'Client address'},{k:'gstin',l:'Client GSTIN'},{k:'pan',l:'Client PAN'}],v=>{
+  if(!(+v.fee>0))return 'Enter the fee.';
+  Object.assign(i,v,{fee:+v.fee,status:'Sent',sentOn:today(),due:addDays(today(),+t.days)});
+  message('Email + portal pop-up',i.client,`Invoice for ${i.cand}: ${inr(i.fee*(1+i.gst/100))}, due ${i.due}`);audit('Invoice sent to '+i.client+' for '+i.cand)})};
+ACT.invCEO=id=>{const i=inv_(id);i.ceo=true;message('Email','CEO','Accounts is unavailable. Please approve the drafted invoice for '+i.cand+' ('+i.client+').');notify('CEO','Invoice draft awaiting approval: '+i.cand);done()};
+ACT.invPaid=id=>{if(!is())return deny('CEO / Admin or accounts');const i=inv_(id);i.status='Paid';i.paidOn=today();audit('Payment received from '+i.client+' for '+i.cand);done()};
+ACT.override=c=>{if(!is())return deny('CEO / Admin');db.terms[c].override=!db.terms[c].override;audit('Hiring hold override '+(db.terms[c].override?'on':'off')+' for '+c);done()};
+function invStage(i){
+ if(i.status==='Paid')return ['Paid '+i.paidOn,false];
+ if(i.status==='To invoice'){const day=1-daysTo(i.joinDate);return day<20?['Day '+day+' of 20',false]:['Day '+day+': create and send now',true]}
+ const d=daysTo(i.due);
+ if(d>5)return [d+' days to due date',false];
+ if(d>0)return ['Reminder 1 sent (5 days before)',false];
+ if(d>=-5)return ['Reminder 2 sent (due date passed)',true];
+ return ['Reminder 3 sent: client on hold',true];
+}
+VIEWS.wfInvoices=t=>page(t,stats([[db.invx.filter(i=>i.status==='To invoice').length,'To invoice'],[db.invx.filter(i=>i.status==='Sent').length,'Awaiting payment'],[db.invx.filter(i=>i.status==='Paid').length,'Paid'],[inr(db.invx.filter(i=>i.status==='Paid').reduce((s,i)=>s+i.fee,0)),'Fees received, excl. GST']])+
+ card('Joining to payment',tbl(['Candidate / client','Joined','Fee + GST','Where it is','Actions'],db.invx.map(i=>{const [s,red]=invStage(i);return [`<b>${esc(i.cand)}</b><br><small>${esc(i.client)}</small>${i.requested&&i.status==='To invoice'?'<br>'+badge('Client requested it',1):''}`,esc(i.joinDate),i.fee?esc(inr(i.fee)+' + '+i.gst+'%'):'Terms not approved',badge(s,red),
+  (i.status==='To invoice'?btn('invSend',i.id,i.ceo?'CEO: approve + send':'Approve + send')+(i.ceo?'':btn('invCEO',i.id,'Accounts away: ask CEO',1)):'')+(i.status==='Sent'?btn('invPaid',i.id,'Mark payment received'):'')+(db.terms[i.client]&&(holdFor(i.client)||db.terms[i.client].override)?btn('override',i.client,db.terms[i.client].override?'Remove override':'Admin: override hold',1):'')]}),'An invoice appears here automatically when a candidate is marked Joined.')));
+
+/* ---------- targets and bonus ---------- */
+const inPeriod=(date,period)=>{if(!date)return false;const d=today();if(period==='Monthly')return date.slice(0,7)===d.slice(0,7);const q=x=>Math.floor((+x.slice(5,7)-1)/3);return date.slice(0,4)===d.slice(0,4)&&q(date)===q(d)};
+function scoreFor(g){
+ let closed=0,pending=0,open=0,fees=[];
+ for(const a of db.apps){
+  let share;
+  if(g.kind==='BD')share=(db.terms[a.client]||{}).bd===g.person?1:0;
+  else{share=a.recruiter===g.person?1:0;if(a.split&&a.split.ok){if(share)share=1-a.split.pct/100;else if(a.split.with===g.person)share=a.split.pct/100}}
+  if(!share)continue;
+  const v=a.value*share,i=invOf(a);
+  if(i&&i.status==='Paid'){if(inPeriod(i.paidOn,g.period)){closed+=v;fees.push({v,fee:i.fee*share,d:i.paidOn})}}
+  else if(a.stage==='Joined')pending+=v;
+  else if(['Sourced','TL screening','Manager review','Virtual screening','Submitted','Shortlisted','Selected'].includes(a.stage))open+=v;
+ }
+ let bonus=0,miles=[];
+ if(g.kind==='BD'){
+  let run=0;
+  for(const f of fees.sort((x,y)=>x.d.localeCompare(y.d))){const above=Math.max(0,run+f.v-Math.max(run,g.target));if(f.v)bonus+=f.fee*(above/f.v)*g.pct/100;run+=f.v}
+  if(closed>=g.target)bonus+=+g.variable;
+ }else{
+  miles=String(g.slabs).split(',').map(s=>s.split(':').map(Number)).filter(x=>x[0]>0).sort((x,y)=>x[0]-y[0]);
+  for(const [at,b] of miles)if(closed>=at)bonus=b||0;
+ }
+ const last=(()=>{const d=new Date(now());d.setDate(1);d.setMonth(d.getMonth()-1);return iso(d).slice(0,7)})();
+ const adj=db.adj.filter(x=>x.person===g.person&&!x.cancelled&&x.month===last).reduce((s,x)=>s+x.amount,0);
+ return {closed,pending,open,bonus,miles,adj,payout:bonus+(+g.topup||0)-adj};
+}
+ACT.target=id=>{if(!is())return deny('CEO / Admin');const g=db.tg.find(x=>x.id===id)||{};
+ const fees=db.invx.filter(i=>i.fee),avg=fees.length?fees.reduce((s,i)=>s+i.fee,0)/fees.length:75000,be=Math.ceil(monthlyCost()/avg);
+ ask(g.id?'Edit target':'Set a target',[{k:'person',l:'Person',opts:db.staff.filter(s=>s.active).map(s=>s.name),v:g.person},{k:'kind',l:'Role',opts:['Recruiter','BD'],v:g.kind},{k:'period',l:'Tracked',opts:['Monthly','Quarterly'],v:g.period},{k:'target',l:'Target, position value (₹)',type:'number',req:1,v:g.target},{k:'slabs',l:'Recruiter slabs: closed value:bonus',v:g.slabs??'600000:5000, 1200000:12000, 1800000:20000'},{k:'variable',l:'BD variable pay when target is met (₹)',type:'number',v:g.variable||0},{k:'pct',l:'BD % of fee received above target',type:'number',v:g.pct??10},{k:'topup',l:'Discretionary top-up from Owner/CEO (₹)',type:'number',v:g.topup||0}],v=>{
+  if(!(+v.target>0))return 'Enter a target above 0.';
+  Object.assign(v,{target:+v.target,variable:+v.variable||0,pct:+v.pct||0,topup:+v.topup||0});
+  if(g.id)Object.assign(g,v);else db.tg.push({id:uid(),...v});audit('Target saved for '+v.person)},
+  `Suggestion from cost and fee data: break-even is about ${be} joinings a month. Set the target above that. You decide the final number.`)};
+ACT.targetDel=(id,b)=>{if(!is())return deny('CEO / Admin');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click to confirm';return}db.tg=db.tg.filter(x=>x.id!==id);done()};
+VIEWS.wfTargets=t=>page(t,'<div class="note">A closure counts only when the candidate has joined <b>and</b> the client has paid. Joined but unpaid shows as pending. Open pipeline is never counted as achieved.</div>'+
+ (db.tg.map(g=>{const s=scoreFor(g),p=Math.min(100,s.closed/g.target*100);return `<div class="card"><h4>${esc(g.person)} · ${esc(g.kind)} · ${esc(g.period)}</h4>
+  <div style="height:12px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-bottom:14px"><div style="height:100%;width:${p}%;background:var(--c)"></div></div>
+  ${stats([[inr(g.target),'Target'],[inr(s.closed),'Closed (joined + paid)'],[inr(Math.max(0,g.target-s.closed)),'Remaining'],[inr(s.pending),'Joined, payment pending'],[inr(s.open),'Open pipeline'],[inr(s.bonus),'Earned bonus'],[inr(s.adj),'Replacement adjustment'],[inr(s.payout),'Payout this month']])}
+  ${s.miles.length?'<p>Milestones: '+s.miles.map(([at,b])=>badge((s.closed>=at?'✓ ':'')+inr(at)+' → '+inr(b||0))).join(' ')+'</p>':''}
+  ${is()?'<p style="margin-top:8px">'+btn('target',g.id,'Edit',1)+btn('targetDel',g.id,'Delete',1)+'</p>':''}</div>`}).join('')||'<p class="empty">No targets set</p>'),
+ is()?'<button class="btn" data-act="target">+ Set target</button>':'');
+
+/* ---------- cost manager ---------- */
+const srcMonthly=s=>(+s.price+ +s.extra)/(+s.months||1);
+function monthlyCost(){return db.costList.filter(c=>c.on).reduce((s,c)=>s+ +c.amount,0)+db.sources.filter(x=>x.on).reduce((s,x)=>s+srcMonthly(x),0)}
+ACT.cost=id=>{const c=db.costList.find(x=>x.id===id)||{};ask(c.id?'Edit cost':'Add a cost',[{k:'name',l:'Cost',req:1,v:c.name},{k:'amount',l:'Amount per month (₹)',type:'number',req:1,v:c.amount}],v=>{if(v.amount<0)return 'Amount cannot be negative.';v.amount=+v.amount;if(c.id)Object.assign(c,v);else db.costList.push({id:uid(),on:true,...v})})};
+ACT.costOn=id=>{const c=[...db.costList,...db.sources].find(x=>x.id===id);c.on=!c.on;done()};
+ACT.costDel=(id,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click to confirm';return}db.costList=db.costList.filter(x=>x.id!==id);db.sources=db.sources.filter(x=>x.id!==id);done()};
+ACT.source=id=>{const s=db.sources.find(x=>x.id===id)||{};ask(s.id?'Edit database purchase':'Add a database purchase',[['name','Source'],['price','Price (₹)'],['months','Period in months'],['credits','CV credits'],['mails','Mass mails'],['logins','Logins'],['extra','Extra login cost (₹)']].map(([k,l],n)=>({k,l,req:1,type:n?'number':'text',v:s[k]??(n?0:'')})),v=>{if(!(v.months>0))return 'Period must be at least 1 month.';if(s.id)Object.assign(s,v);else db.sources.push({id:uid(),on:true,...v})})};
+VIEWS.costs=t=>{
+ const m=monthlyCost(),rec=db.staff.filter(s=>s.active).length,joins=db.invx.length,fees=db.invx.filter(i=>i.fee),avg=fees.length?fees.reduce((s,i)=>s+i.fee,0)/fees.length:75000,be=Math.ceil(m/avg);
+ const per=n=>n?inr(m/n):'-';
+ page(t,stats([[inr(m),'Monthly cost'],[per(rec),'Per active team member'],[per(db.jobs.length),'Per job'],[per(joins),'Per joining'],[be,'Break-even joinings'],[be+2,'Suggested target joinings']])+
+  `<div class="note">Break-even = monthly cost ÷ average fee per joining (${esc(inr(avg))}${fees.length?', from your invoices':', assumed until there are invoices'}). Visible to CEO and Admin only.</div>`+
+  card('Costs '+btn('cost','','+ Add cost'),tbl(['Cost','Per month','Included',''],db.costList.map(c=>[esc(c.name),inr(c.amount),btn('costOn',c.id,c.on?'Yes':'No',!c.on),btn('cost',c.id,'Edit',1)+btn('costDel',c.id,'Delete',1)])))+
+  card('Database purchases '+btn('source','','+ Add purchase'),tbl(['Source','Price / period','Credits','Mails','Logins','Cost per CV','Included',''],db.sources.map(s=>[esc(s.name),esc(inr(s.price)+' / '+s.months+' mo'),esc(s.credits),esc(s.mails),esc(s.logins),+s.credits?inr((+s.price+ +s.extra)/s.credits):'-',btn('costOn',s.id,s.on?'Yes':'No',!s.on),btn('source',s.id,'Edit',1)+btn('costDel',s.id,'Delete',1)])))+
+  card('Cost per client (shared out by candidates worked)',tbl(['Client','Candidates','Allocated monthly cost','Joinings','Cost per joining'],clientNames().map(c=>{const n=db.apps.filter(a=>a.client===c).length,j=db.invx.filter(i=>i.client===c).length,x=db.apps.length?m*n/db.apps.length:0;return [esc(c),n,inr(x),j,j?inr(x/j):'-']}))))};
+
+/* ---------- payroll from attendance ---------- */
+const payMonth=()=>today().slice(0,7);
+ACT.payGross=name=>{if(!is())return deny('CEO / Admin');const k=payMonth()+'|'+name,p=db.pay[k]||{};ask('Salary inputs: '+name,[{k:'gross',l:'Monthly salary (₹)',type:'number',req:1,v:p.gross},{k:'sandwich',l:'Sandwich leave days (until the written policy arrives)',type:'number',v:p.sandwich||0}],v=>{if(!(v.gross>0)||v.sandwich<0)return 'Enter valid numbers.';db.pay[k]={gross:+v.gross,sandwich:+v.sandwich||0,final:null}})};
+ACT.payOk=name=>{if(!is())return deny('CEO / Admin');const r=payRow(name);db.pay[payMonth()+'|'+name].final=r;audit('Salary approved for '+name+' ('+payMonth()+')');done()};
+function payRow(name){
+ const p=db.pay[payMonth()+'|'+name]||{},at=db.attendance.filter(r=>r[0]===name&&r[1].startsWith(payMonth()));
+ const n=s=>at.filter(r=>r[4]===s).length,late=n('Late'),absent=n('Absent'),half=n('Half day');
+ const [y,mo]=payMonth().split('-'),day=(p.gross||0)/new Date(y,mo,0).getDate();
+ const cut=Math.round(day*(absent+(p.sandwich||0)+half/2+Math.floor(late/3)/2));
+ return {late,absent,half,sandwich:p.sandwich||0,gross:p.gross||0,cut,net:Math.max(0,(p.gross||0)-cut)};
+}
+VIEWS.wfPayroll=t=>{const names=[...new Set(db.attendance.map(r=>r[0]))];
+ page(t,`<div class="note">Reads ${esc(payMonth())} from Attendance Management. Every 3 late logins deduct half a day, an absence marked “Absent” deducts a full day, “Half day” deducts half. An approved figure is locked.</div>`+
+ card('Salary for '+esc(payMonth()),tbl(['Employee','Late','Absent','Half days','Sandwich','Gross','Deduction','Net',''],names.map(x=>{const p=db.pay[payMonth()+'|'+x],r=p&&p.final||payRow(x);return [esc(x),r.late,r.absent,r.half,r.sandwich,r.gross?inr(r.gross):'-',inr(r.cut),inr(r.net),p&&p.final?badge('Approved'):btn('payGross',x,p?'Edit':'Enter salary',1)+(p?btn('payOk',x,'Approve'):'')]}),'Add attendance records first')))};
+
+/* ---------- my work / team workspace ---------- */
+let me='Aman';
+VIEWS.wfHome=t=>{
+ const people=db.staff.filter(s=>s.active).map(s=>s.name);if(!people.includes(me))me=people[0]||'';
+ const mine=db.apps.filter(a=>a.recruiter===me||a.tl===me),jobs=db.jobs.filter(j=>(j[4]===me||j[5]===me)&&j[8]!=='Closed');
+ const g=db.tg.find(x=>x.person===me),s=g&&scoreFor(g),in_=(...x)=>mine.filter(a=>x.includes(a.stage));
+ const list=(title,rows)=>card(title,tbl(['Candidate','Job','Client','Stage'],rows.map(a=>[esc(a.cand),esc(a.job),esc(a.client),badge(a.stage)])));
+ page(t,`<div class="card"><label style="margin-top:0">Showing work for</label><select id="me" style="max-width:280px">${people.map(x=>`<option ${x===me?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`+
+  stats([...(g?[[inr(g.target),'Target'],[inr(s.closed),'Closed'],[inr(Math.max(0,g.target-s.closed)),'Remaining'],[inr(s.open),'Open pipeline (not counted)']]:[]),[jobs.length,'Jobs being worked'],[mine.length,'CVs sourced'],[mine.filter(a=>!['Sourced','TL screening'].includes(a.stage)).length,'Screened'],[mine.filter(a=>a.stamp).length,'Submitted'],[mine.filter(a=>a.interview).length,'Interviews']])+
+  list('Approvals waiting',in_('TL screening','Manager review','Virtual screening'))+list('Submissions, awaiting feedback',in_('Submitted','Shortlisted'))+list('My other work',in_('Sourced','Selected','Replacement required')));
+ $('#me').onchange=e=>{me=e.target.value;route()};
+};
+
+/* ---------- alerts and messages ---------- */
+function alerts(){
+ const out=[];
+ for(const j of db.jobs){const x=jx(jobKey(j[0],j[1]));if(j[8]==='Open'&&now()-x.created>2*DAY&&!db.apps.some(a=>a.job===j[0]&&a.client===j[1]))out.push(['Stuck work',`No CV within 48 hours for ${j[0]} (${j[1]})`])}
+ for(const a of db.apps){
+  if(['TL screening','Manager review'].includes(a.stage)&&now()-a.since>DAY)out.push(['Stuck work',`${a.cand}: approval waiting more than one day (${a.stage})`]);
+  if(a.stage==='Replacement required')out.push(['Replacement',`Top priority: replace ${a.cand} at ${a.client}, due ${a.replaceDue}`]);
+  if(a.stage==='Selected'&&a.nextFollowUp&&daysTo(a.nextFollowUp)<=0)out.push(['Offer to joining',`Follow up with ${a.cand} until they join (${a.nextFollowUp})`]);
+  if(a.split&&!a.split.ok)out.push(['Split credit',`Admin to confirm split on ${a.cand}`]);
+ }
+ for(const i of db.invx){const [s,red]=invStage(i);if(i.status!=='Paid'&&(red||s.startsWith('Reminder')))out.push(['Invoice',`${i.cand} / ${i.client}: ${s}`])}
+ for(const [c,x] of Object.entries(db.terms))if(x.expiry){const d=daysTo(x.expiry);if(d<=60)out.push(['Contract',d<0?`${c}: contract expired on ${x.expiry}`:`${c}: contract expires in ${d} days (${d<=30?'30':'60'}-day reminder)`])}
+ for(const r of db.interactions)if(r[9]==='Pending'&&r[7]&&daysTo(r[7])<=0)out.push(['Follow-up',`${r[0]}: ${daysTo(r[7])<0?'overdue since':'due'} ${r[7]}`]);
+ for(const r of db.followups)if(r[4]!=='Completed'&&r[2]&&daysTo(r[2])<=0)out.push(['Follow-up',`${r[0]}: ${r[1]} (${daysTo(r[2])<0?'overdue since':'due'} ${r[2]})`]);
+ return out;
+}
+ACT.clock=d=>{db.offset=+d?db.offset+ +d:0;done()};
+VIEWS.wfAlerts=t=>{const al=alerts();
+ page(t,card('Demo clock: '+esc(today()),`<p style="margin-bottom:10px">Move the date forward to see the 48-hour, day-20 and payment reminders fire.</p>${btn('clock',1,'+1 day')}${btn('clock',5,'+5 days')}${btn('clock',20,'+20 days')}${btn('clock',0,'Back to today',1)}`)+
+  card(`Needs attention (${al.length})`,tbl(['Type','Alert'],al.map(([k,x])=>[badge(k,1),esc(x)]),'Nothing needs attention'))+
+  card('In-app notifications',tbl(['When','For','Notification'],db.notes.slice(0,60).map(n=>[esc(n.at),esc(n.to),esc(n.text)])))+
+  card('Email and WhatsApp log (simulated, nothing is really sent)',tbl(['When','Channel','To','Message'],db.msgs.slice(0,60).map(n=>[esc(n.at),esc(n.channel),esc(n.to),esc(n.text)]))))};
+
+/* ---------- admin controls ---------- */
+ACT.backupSet=()=>{if(!is())return deny('CEO');ask('Backup approver',[{k:'role',l:'Who approves while the Recruitment Manager is away',opts:['Senior Team Leader','Junior Recruiter','BD Executive / Manager']},{k:'from',l:'From',type:'date',req:1,v:today()},{k:'to',l:'To',type:'date',req:1,v:addDays(today(),7)}],v=>{if(v.to<v.from)return 'The end date is before the start date.';db.backup=v;audit('Backup approver: '+v.role+' '+v.from+' to '+v.to)})};
+ACT.backupClear=()=>{if(!is())return deny('CEO');db.backup=null;audit('Backup approver removed');done()};
+ACT.staffAdd=()=>{if(!is())return deny('CEO / Admin');ask('Add team member',[{k:'name',l:'Name',req:1}],v=>{if(db.staff.some(s=>s.name.toLowerCase()===v.name.toLowerCase()))return 'That name already exists.';db.staff.push({name:v.name,active:true});audit('Team member added: '+v.name)})};
+ACT.exit=name=>{if(!is())return deny('CEO / Admin');const o=db.staff.filter(s=>s.active&&s.name!==name).map(s=>s.name);
+ ask('One-click exit: '+name,[{k:'to',l:'Reassign candidates, jobs, clients and follow-ups to',opts:o}],v=>{
+  if(!v.to)return 'Add another active team member first.';
+  db.apps.forEach(a=>{if(a.recruiter===name)a.recruiter=v.to;if(a.tl===name)a.tl=v.to;if(a.split&&a.split.with===name)a.split=null});
+  db.jobs.forEach(j=>{if(j[4]===name)j[4]=v.to;if(j[5]===name)j[5]=v.to});
+  db.followups.forEach(f=>{if(f[3]===name)f[3]=v.to});
+  Object.values(db.terms).forEach(x=>{if(x.bd===name)x.bd=v.to});
+  db.staff.find(s=>s.name===name).active=false;notify(v.to,'Work from '+name+' has been reassigned to you');audit(name+' exited; work reassigned to '+v.to)},'Their access is removed and all their open work moves to the person you choose.')};
+ACT.backupFile=()=>{if(!is())return deny('CEO / Admin');const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}));l.download='taranta-backup-'+today()+'.json';l.click();audit('Backup downloaded');save()};
+ACT.erase=()=>{if(!is())return deny('CEO / Admin');ask('Delete a candidate’s data',[{k:'name',l:'Type the candidate’s full name exactly',req:1},{k:'ok',l:'This cannot be undone',opts:['Keep the data','Delete permanently']}],v=>{
+  if(v.ok!=='Delete permanently')return 'Choose "Delete permanently" to continue.';
+  if(!db.apps.some(a=>a.cand===v.name)&&!db.cvs.some(c=>c[0]===v.name))return 'No candidate with that name.';
+  db.apps.forEach(a=>{if(a.cand===v.name)Object.assign(a,{cand:'Deleted candidate',phone:'',email:'',exp:'',skills:'',city:'',ctc:'',expected:'',notice:'',docs:[],history:[],letter:''})});
+  db.invx.forEach(i=>{if(i.cand===v.name)i.cand='Deleted candidate'});
+  db.cvs=db.cvs.filter(c=>c[0]!==v.name);
+  for(const k of ['screening','consent','review','interviews','feedback'])db[k]=db[k].filter(r=>r[0]!==v.name);
+  db.msgs=db.msgs.filter(m=>m.to!==v.name&&!m.text.includes(v.name));db.notes=db.notes.filter(n=>!n.text.includes(v.name));
+  db.cvlog=db.cvlog.filter(x=>x.cand!==v.name);db.audit=db.audit.filter(x=>!x.text.includes(v.name));
+  audit('A candidate’s data was deleted on request')})};
+VIEWS.wfAdmin=t=>page(t,
+ card('Team and one-click exit '+btn('staffAdd','','+ Add member'),tbl(['Name','Access',''],db.staff.map(s=>[esc(s.name),badge(s.active?'Active':'Removed',!s.active),s.active?btn('exit',s.name,'One-click exit',1):''])))+
+ card('Backup approver',db.backup?`<p><b>${esc(db.backup.role)}</b> can approve as Recruitment Manager from ${esc(db.backup.from)} to ${esc(db.backup.to)}.</p><p style="margin-top:10px">${btn('backupSet','','Change',1)}${btn('backupClear','','Remove',1)}</p>`:`<p style="margin-bottom:10px">No backup approver. The CEO can always approve.</p>${btn('backupSet','','Name a backup approver')}`)+
+ card('Data: backup and deletion',btn('backupFile','','Download backup')+btn('erase','','Delete a candidate’s data',1))+
+ card('CV view log',tbl(['When','Viewed by','Candidate'],db.cvlog.slice(0,100).map(x=>[esc(x.at),esc(x.who),esc(x.cand)]),'No CV views yet'))+
+ card('Audit trail',tbl(['When','By','Action'],db.audit.slice(0,150).map(x=>[esc(x.at),esc(x.role),esc(x.text)]),'No activity yet')));
+
+/* ---------- CSV import for the existing candidates ---------- */
+function parseCSV(s){const rows=[];let r=[],c='',q=false;
+ for(let i=0;i<s.length;i++){const ch=s[i];
+  if(q){if(ch==='"'&&s[i+1]==='"'){c+='"';i++}else if(ch==='"')q=false;else c+=ch}
+  else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}
+  else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&s[i+1]==='\n')i++;r.push(c);c='';if(r.some(x=>x.trim()))rows.push(r);r=[]}else c+=ch}
+ r.push(c);if(r.some(x=>x.trim()))rows.push(r);return rows}
+function importCandidates(text){
+ const rows=parseCSV(text.replace(/^﻿/,'')),h=(rows.shift()||[]).map(x=>x.trim().toLowerCase());
+ const col=k=>h.indexOf(k);if(col('name')<0)return {error:'The first row must have a "Name" column.'};
+ let added=0,dup=0,noConsent=0;
+ for(const r of rows){const g=k=>col(k)<0?'':(r[col(k)]||'').trim();
+  if(!g('name'))continue;
+  if(!/^(yes|y)$/i.test(g('consent'))){noConsent++;continue}
+  const row=[g('name'),g('email'),g('phone'),g('skills'),g('experience'),'New'];
+  if(dupe(row,null)){dup++;continue}
+  db.cvs.push(row);added++}
+ audit(`CSV import: ${added} added, ${dup} duplicates, ${noConsent} without consent`);save();return {added,dup,noConsent};
+}
+VIEWS.wfImport=t=>{page(t,`<div class="note">Export your list from Microsoft Lists or Excel as CSV with these columns: <b>Name, Email, Phone, Skills, Experience, Consent</b>. Only rows where Consent is “Yes” are imported. Duplicates by phone or email are skipped.</div>
+ <div class="card"><h4>Choose a CSV file</h4><input type="file" id="csv" accept=".csv,text/csv"><p id="imp" style="margin-top:14px"></p></div>`);
+ $('#csv').onchange=async e=>{const f=e.target.files[0];if(!f)return;const r=importCandidates(await f.text());$('#imp').textContent=r.error||`Done. ${r.added} added, ${r.dup} duplicates skipped, ${r.noConsent} skipped without consent.`}};
+
+/* ---------- register screens and role access ---------- */
+const add=(mk,group,defs)=>{const g={};for(const [id,name,desc,view] of defs)g[id]=C(name,desc,view||id);MODULES[mk].groups={[group]:g,...MODULES[mk].groups}};
+add('hrms','WORKFLOWS',[['payrun','Payroll from Attendance','Salary worked out from attendance, approved by admin.','wfPayroll'],['mybonus','Targets & Earned Bonus','Progress, milestones and payout from real closures.','wfTargets'],['controls','Admin Controls','Exit, backup approver, data deletion, CV log, audit trail.','wfAdmin']]);
+add('crm','WORKFLOWS',[['alerts','Alerts & Messages','Stuck work, reminders, notifications and message log.','wfAlerts'],['terms','Fee Terms','Per-client fee, GST, payment days and guarantee.','wfTerms'],['invoiceflow','Invoicing & Payments','From joining to day-20 invoice, reminders and hold.','wfInvoices'],['targetflow','Target Tracker & Bonus','Closures count only when joined and paid.','wfTargets']]);
+add('ats','WORKFLOWS',[['mywork','My Work & Team','Recruiter home and Team Leader workspace.','wfHome'],['wfalerts','Alerts & Messages','Stuck work, reminders, notifications and message log.','wfAlerts'],['jobflow','Assignments & Job Posts','Assign TL and recruiter, mandatory documents, post drafts.','wfJobs'],['candflow','Candidate Pipeline','Consent, approvals, submission, joining and replacement.','wfPipeline'],['intflow','Interviews & Documents','Interview handover and post-shortlist documents.','wfInterviews'],['portal','Client Portal (live)','What the client sees and does.','wfPortal'],['import','Import Candidates','Bring in existing candidates from a CSV.','wfImport']]);
+ROLES['Recruitment Manager']+=' mywork wfalerts jobflow candflow intflow portal import alerts';
+ROLES['Senior Team Leader']+=' mywork wfalerts jobflow candflow intflow mybonus targetflow alerts';
+ROLES['Junior Recruiter']+=' mywork wfalerts jobflow candflow intflow mybonus targetflow alerts';
+ROLES['BD Executive / Manager']+=' alerts terms targetflow mybonus';
+ROLES['Client']='portal';
+/* a backup approver also sees the manager's screens for the chosen dates */
+const baseCan=can;
+const canNow=id=>baseCan(id)||(role!=='CEO / Admin'&&db.backup&&db.backup.role===role&&isMgr()&&['candflow','intflow','jobflow','wfalerts'].includes(id));
+tools=m=>Object.entries(m.groups).map(([g,ts])=>[g,Object.entries(ts).filter(([k])=>canNow(k))]).filter(([,a])=>a.length);
+can=canNow;
+route();showPicker();
+</script>
+<script id="user-panel">
+/* One user panel: no logins, no roles, no client portal. Data stays in this browser. */
+(() => {
+  const ats = MODULES.ats.groups, crm = MODULES.crm.groups;
+  const agreements = ats['CLIENT PORTAL'].agreements;
+  agreements.desc = 'Signed terms with each client. A candidate can only be submitted once this is Signed.';
+  crm['BUSINESS DEVELOPMENT'].agreements = agreements;
+  delete ats['CLIENT PORTAL'];
+  delete ats.WORKFLOWS.portal;
+  delete MODULES.hrms.groups.WORKFLOWS.controls;
+  MODULES.crm.groups['FINANCE & MANAGEMENT'].pnl.desc = 'Costs, billings and profitability.';
+  VIEWS.pnl = t => calc(t, [['Billings (₹)',1450000],['Salaries (₹)',620000],['Tools & portals (₹)',120000],['Office & other (₹)',160000]], (b,x,p,o) => {
+    const c = x+p+o; return [[inr(b),'Billings'],[inr(c),'Total costs'],[inr(b-c), b>=c?'Profit':'Loss'],[b?((b-c)/b*100).toFixed(1)+'%':'-','Margin']] });
+
+  // what the client used to do in the portal is now recorded from the pipeline
+  const base = appActions;
+  appActions = a => {
+    let b = base(a);
+    if (a.stage === 'Submitted') b += btn('pShort', a.id, 'Client shortlisted') + btn('pFeedback', a.id, 'Client feedback', 1);
+    if (a.stage === 'Shortlisted') b += (a.interview ? '' : btn('pAlign', a.id, 'Schedule interview')) + btn('pFeedback', a.id, 'Client feedback');
+    if (['Shortlisted','Selected'].includes(a.stage) && !a.collect) b += btn('pCollect', a.id, 'Collect documents', 1);
+    return b;
+  };
+
+  ACT.exportData = () => {
+    const l = document.createElement('a');
+    l.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 1)], {type: 'application/json'}));
+    l.download = 'taranta-backup-' + today() + '.json'; l.click();
+  };
+  window.restoreData = text => {
+    let d; try { d = JSON.parse(text) } catch { return 'That is not a Taranta backup file.' }
+    if (!d || !Array.isArray(d.apps) || !Array.isArray(d.clients) || !Array.isArray(d.jobs)) return 'That is not a Taranta backup file.';
+    db = d; save(); return '';
+  };
+  ACT.importData = () => {
+    const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
+    i.onchange = async () => {
+      if (!i.files[0]) return;
+      const text = await i.files[0].text();
+      ask('Restore backup', [{k:'ok', l:'This replaces everything currently saved here', opts:['Keep what I have','Replace with the backup']}], v => v.ok === 'Replace with the backup' ? restoreData(text) : null);
+    };
+    i.click();
+  };
+  const baseRoute = route;
+  route = function () {
+    baseRoute();
+    const side = document.querySelector('#side');
+    if (side.innerHTML && !side.querySelector('.backup'))
+      side.insertAdjacentHTML('beforeend', '<h3>MY DATA</h3><div class="backup"><button class="btn sm ghost" data-act="exportData">Save backup</button><button class="btn sm ghost" data-act="importData">Restore backup</button></div>');
+  };
+  removeEventListener('hashchange', baseRoute);
+  addEventListener('hashchange', route);
+  route(); showPicker();
+})();
+</script>
+</body>
+</html>
