@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login — Taranta Consultancy</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="css/portal.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">Taranta<span>.</span></a>
+  <a class="back" href="index.html">← Back to Website</a>
+</header>
+
+<main class="layout">
+  <section class="intro">
+    <div class="eyebrow">Taranta Consultancy · Secure Portal</div>
+    <h1 id="introTitle">Sign in to <em>Taranta.</em></h1>
+    <p id="introText">Choose how you would like to sign in. Your login ID and password are provided by your Taranta administrator.</p>
+    <div class="rule"></div>
+    <p class="tagline">Navigating Talent. Delivering Excellence.</p>
+  </section>
+
+  <section class="stage">
+    <!-- Step 1: choose -->
+    <div id="choose" class="panel">
+      <div class="card-eyebrow">Step 1 of 2</div>
+      <h2>Who is signing in?</h2>
+      <div class="choices">
+        <button type="button" class="choice" data-type="client">
+          <span class="choice-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V6.5L12 3l8 3.500V21M2.500 21h19M8.500 9.500h2M13.500 9.500h2M8.500 13.500h2M13.500 13.500h2M10.500 21v-3.500h3V21"/></svg>
+          </span>
+          <span class="choice-text"><b>Client Login</b><small>For companies hiring through Taranta</small></span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </button>
+        <button type="button" class="choice" data-type="employee">
+          <span class="choice-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.800"/><path d="M4.500 21c.7-4.200 3.700-6.500 7.500-6.500s6.800 2.300 7.500 6.500"/></svg>
+          </span>
+          <span class="choice-text"><b>Employee Login</b><small>For the Taranta team</small></span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 2: sign in -->
+    <div id="signin" class="panel" hidden>
+      <img class="symbol" src="favicon.png" alt="Taranta symbol">
+      <div class="card-eyebrow" id="signinEyebrow">Secure access</div>
+      <h2 id="signinTitle">Sign In</h2>
+      <p class="sub" id="signinSub">Enter your credentials to continue.</p>
+      <form id="loginForm" novalidate>
+        <label for="uid" id="uidLabel">Login ID</label>
+        <input id="uid" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+        <label for="pw">Password</label>
+        <div class="pw-wrap">
+          <input id="pw" type="password" autocomplete="current-password" required>
+          <button type="button" id="showPw" aria-label="Show password">Show</button>
+        </div>
+        <div id="error" role="alert" aria-live="polite"></div>
+        <button type="submit" class="login-button">Sign In <span>→</span></button>
+      </form>
+      <div class="demo" id="demo"></div>
+      <button type="button" class="switch" id="switchType">← Choose a different login</button>
+      <div class="help">Need access? Contact your Taranta administrator.</div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">© 2026 Taranta Consultancy. All rights reserved.</footer>
+<script src="js/auth.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>
