@@ -2,6 +2,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var TYPES = {
     client:   { title: 'Client Sign In',   label: 'Client Login ID',   sub: 'Enter the login details your Taranta account manager gave you.', intro: 'Welcome, <em>partner.</em>', introText: 'Follow your hiring, shortlists and invoices in one place.' },
+    admin:    { title: 'Administrator Sign In', label: 'Admin ID',  sub: 'Manage logins and choose who sees each module.',           intro: 'Manage <em>access.</em>',   introText: 'Add logins and decide which modules each person can open.' },
     employee: { title: 'Employee Sign In', label: 'Employee ID',       sub: 'Enter your employee credentials to open your workspace.',        intro: 'Welcome <em>back.</em>',    introText: 'Your people. Your progress. One place to run your workday.' }
   };
   var current = null;
@@ -26,7 +27,7 @@
     $('signinEyebrow').textContent = 'Step 2 of 2 · Secure access';
     $('uidLabel').textContent = t.label;
     $('uid').value = ''; $('pw').value = '';
-    var s = TarantaAuth.samples(current)[0];
+    var s = TarantaAuth.sample(current);
     $('demo').innerHTML = s
       ? '<b>Demo access</b><span>ID: <code></code></span><span>Password: <code></code></span>'
       : '';
@@ -36,7 +37,7 @@
 
   function fromHash() { var h = location.hash.slice(1); show(TYPES[h] ? h : null); }
 
-  document.querySelectorAll('.choice').forEach(function (b) {
+  document.querySelectorAll('.choice, .admin-link').forEach(function (b) {
     b.addEventListener('click', function () { location.hash = b.dataset.type; });
   });
   $('switchType').addEventListener('click', function () { history.pushState(null, '', location.pathname); show(null); });

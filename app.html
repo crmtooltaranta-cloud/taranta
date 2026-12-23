@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="js/auth.js"></script>
 <script>/* sign-in required */
-(function(){try{var s=JSON.parse(sessionStorage.getItem('taranta-session'));if(!s||(s.type!=='client'&&s.type!=='employee'))throw 0;window.__user=s}catch(e){location.replace('login.html')}})();
+window.__user = TarantaAuth.session(); if (!window.__user) location.replace('login.html');
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -145,6 +146,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
 .who span.tag{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:99px;background:var(--gold-soft);color:var(--gold-d);font-size:11px;font-weight:600}
 .who .acts{display:flex;gap:8px}
 #picker .pop>#close{top:46px}
+body.single #switch,body.single #sw,body.single #side h3:has(+ #switch){display:none}
 </style>
 </head>
 <body>
@@ -920,21 +922,52 @@ route();showPicker();
   if (location.hash && document.querySelector('#picker').hidden) route(); else { route(); showPicker(); }
 })();
 </script><script id="session-ui">
+/* each login sees only the modules the administrator has given it */
 (() => {
   const u = window.__user; if (!u) return;
-  ACT.logout = () => { sessionStorage.removeItem('taranta-session'); location.replace('login.html'); };
+  const mine = Object.keys(MODULES).filter(k => u.modules.includes(k));
+  const single = mine.length === 1;
+  const kind = {client: 'Client', employee: 'Employee', admin: 'Admin'}[u.type];
+  ACT.logout = () => { TarantaAuth.logout(); location.replace('login.html'); };
   ACT.website = () => { location.href = 'index.html'; };
-  const base = showPicker;
+  ACT.access = () => { location.href = 'admin.html'; };
+  const manage = u.type === 'admin' ? '<button class="btn sm ghost" data-act="access">Manage access</button>' : '';
+  document.body.classList.toggle('single', single);
+
+  const basePicker = showPicker;
   showPicker = function () {
-    base();
-    const pop = document.querySelector('#picker .pop'); if (!pop) return;
+    const picker = document.querySelector('#picker');
+    if (single) { picker.hidden = true; location.hash = mine[0]; return route(); }
+    basePicker();
+    picker.querySelectorAll('.m').forEach(b => { if (!mine.includes(b.dataset.k)) b.remove(); });
+    const pop = picker.querySelector('.pop'); if (!pop) return;
+    if (!location.hash) pop.querySelector('#close')?.remove();
     const bar = document.createElement('div'); bar.className = 'who';
-    bar.innerHTML = '<span>Signed in as <b></b><span class="tag"></span></span><span class="acts"><button class="btn sm ghost" data-act="website">Website</button><button class="btn sm ghost" data-act="logout">Log out</button></span>';
+    bar.innerHTML = '<span>Signed in as <b></b><span class="tag"></span></span><span class="acts">' + manage + '<button class="btn sm ghost" data-act="website">Website</button><button class="btn sm ghost" data-act="logout">Log out</button></span>';
     bar.querySelector('b').textContent = u.name;
-    bar.querySelector('.tag').textContent = u.type === 'client' ? 'Client' : 'Employee';
+    bar.querySelector('.tag').textContent = kind;
     pop.insertBefore(bar, pop.firstChild);
   };
-  if (!document.querySelector('#picker').hidden) showPicker();
+
+  const baseRoute = route;
+  route = function () {
+    const mk = location.hash.slice(1).split('/')[0];
+    // a module this login was not given: send them back to their own
+    if (MODULES[mk] && !mine.includes(mk)) history.replaceState(null, '', single ? '#' + mine[0] : location.pathname);
+    else if (!mk && single) history.replaceState(null, '', '#' + mine[0]);
+    baseRoute();
+    const acts = document.querySelector('#side .backup');
+    if (acts && manage && !acts.querySelector('[data-act=access]')) acts.insertAdjacentHTML('afterbegin', manage);
+  };
+  removeEventListener('hashchange', baseRoute);
+  addEventListener('hashchange', route);
+
+  // admin may change access in another tab, or the browser may restore an old page
+  addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+
+  const open = single || !!location.hash;
+  route();
+  if (!open) showPicker(); else document.querySelector('#picker').hidden = true;
 })();
 </script>
 </body>

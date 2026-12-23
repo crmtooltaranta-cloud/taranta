@@ -1,34 +1,78 @@
 /* Taranta sign-in (demo version).
-   The accounts below are SAMPLES for the demo. In the finished product the administrator
-   creates real accounts and they are checked on a server, never stored in this file. */
+   The accounts below are SAMPLES for the demo. Changes made on the admin screen are saved only
+   in this browser. The finished product needs a server to hold accounts and check passwords. */
 (function () {
-  var USERS = [
-    { type: 'client',   id: 'client', password: 'Client@123',   name: 'Sample Client' },
-    { type: 'employee', id: 'EMP001', password: 'Employee@123', name: 'Sample Employee' }
+  var MODULES = ['hrms', 'crm', 'ats'];
+  var DEFAULTS = [
+    { type: 'client',   id: 'client', password: 'Client@123',   name: 'Sample Client',   modules: ['crm'] },
+    { type: 'employee', id: 'EMP001', password: 'Employee@123', name: 'Sample Employee', modules: ['hrms', 'ats'] },
+    { type: 'admin',    id: 'admin',  password: 'Admin@123',    name: 'Administrator',   modules: MODULES }
   ];
-  var KEY = 'taranta-session';
+  var KEY = 'taranta-session', STORE = 'taranta-users';
 
+  function users() {
+    try {
+      var list = JSON.parse(localStorage.getItem(STORE));
+      if (Array.isArray(list) && list.length) return list;
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULTS));
+  }
+  function save(list) { localStorage.setItem(STORE, JSON.stringify(list)); }
+  function find(list, id) {
+    id = String(id || '').trim().toLowerCase();
+    return list.filter(function (u) { return u.id.toLowerCase() === id; })[0];
+  }
+
+  // the session only remembers who signed in; access is read fresh so admin changes apply
   function session() {
     try {
-      var s = JSON.parse(sessionStorage.getItem(KEY));
-      return s && (s.type === 'client' || s.type === 'employee') ? s : null;
+      var u = find(users(), JSON.parse(sessionStorage.getItem(KEY)).id);
+      return u ? { type: u.type, id: u.id, name: u.name, modules: u.type === 'admin' ? MODULES : u.modules } : null;
     } catch (e) { return null; }
   }
 
+  function isAdmin() { var s = session(); return !!s && s.type === 'admin'; }
+
   window.TarantaAuth = {
     session: session,
-    samples: function (type) { return USERS.filter(function (u) { return u.type === type; }); },
-    login: function (type, id, password) {
-      id = String(id || '').trim().toLowerCase();
-      for (var i = 0; i < USERS.length; i++) {
-        var u = USERS[i];
-        if (u.type === type && u.id.toLowerCase() === id && u.password === password) {
-          sessionStorage.setItem(KEY, JSON.stringify({ type: u.type, id: u.id, name: u.name }));
-          return true;
-        }
-      }
-      return false;
+    // only the built-in sample accounts are ever shown on the login page
+    sample: function (type) {
+      return DEFAULTS.filter(function (d) {
+        var u = find(users(), d.id);
+        return d.type === type && u && u.type === type && u.password === d.password;
+      })[0];
     },
-    logout: function () { sessionStorage.removeItem(KEY); }
+    login: function (type, id, password) {
+      var u = find(users(), id);
+      if (!u || u.type !== type || u.password !== password) return false;
+      sessionStorage.setItem(KEY, JSON.stringify({ id: u.id }));
+      return true;
+    },
+    logout: function () { sessionStorage.removeItem(KEY); },
+
+    /* administrator only */
+    list: function () { return isAdmin() ? users() : []; },
+    add: function (user) {
+      if (!isAdmin()) return 'Only the administrator can do this.';
+      var list = users(), id = String(user.id || '').trim(), name = String(user.name || '').trim();
+      if (!name || !id || !user.password) return 'Enter a name, login ID and password.';
+      if (user.password.length < 8) return 'The password needs at least 8 characters.';
+      if (user.type !== 'client' && user.type !== 'employee') return 'Choose client or employee.';
+      if (find(list, id)) return 'That login ID is already used.';
+      list.push({ type: user.type, id: id, password: user.password, name: name, modules: user.type === 'client' ? ['crm'] : ['hrms', 'ats'] });
+      save(list); return '';
+    },
+    setModules: function (id, modules) {
+      var list = users(), u = find(list, id);
+      if (!isAdmin() || !u || u.type === 'admin') return 'Not allowed.';
+      var picked = MODULES.filter(function (m) { return modules.indexOf(m) > -1; });
+      if (!picked.length) return 'Each user needs at least one module.';
+      u.modules = picked; save(list); return '';
+    },
+    remove: function (id) {
+      var list = users(), u = find(list, id);
+      if (!isAdmin() || !u || u.type === 'admin') return;
+      save(list.filter(function (x) { return x !== u; }));
+    }
   };
 })();
