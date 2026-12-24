@@ -42,9 +42,6 @@ input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(196,
 #error{min-height:1.3rem;margin:.8rem 0 .3rem;font-size:.88rem;color:var(--err);font-weight:500}
 .login-button{width:100%;font:inherit;font-weight:600;font-size:.98rem;padding:.9rem 1rem;border:0;border-radius:999px;background:#1A1612;color:#FAF8F4;cursor:pointer;display:flex;justify-content:center;gap:.6rem;transition:background .2s,color .2s}
 .login-button:hover{background:var(--gold);color:#1A1612}
-.demo{margin-top:1.3rem;padding:.8rem 1rem;border-radius:10px;background:var(--gold-light);border-left:3px solid var(--gold);font-size:.84rem;color:var(--text2);display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;align-items:center}
-.demo b{width:100%;color:var(--text);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase}
-.demo code{font-family:ui-monospace,Consolas,monospace;color:var(--text);background:#fff;padding:.05rem .4rem;border-radius:5px;border:1px solid var(--border)}
 .switch{margin-top:1.2rem;border:0;background:none;font:inherit;font-size:.88rem;color:var(--gold-d);cursor:pointer;padding:.2rem 0}
 .switch:hover{text-decoration:underline}
 .help{margin-top:.7rem;font-size:.82rem;color:var(--text3)}

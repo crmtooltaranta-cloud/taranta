@@ -82,13 +82,6 @@
 
   window.TarantaAuth = {
     session: session,
-    // only the built-in sample accounts are ever shown on the login page
-    sample: function (type) {
-      return DEFAULTS.filter(function (d) {
-        var u = find(users(), d.id);
-        return d.type === type && u && u.type === type && u.password === d.password;
-      })[0];
-    },
     login: function (type, id, password) {
       var u = find(users(), id);
       if (!u || u.blocked || u.type !== type || !matches(u, password)) return false;

@@ -28,11 +28,6 @@
     $('signinEyebrow').textContent = 'Step 2 of 2 · Secure access';
     $('uidLabel').textContent = t.label;
     $('uid').value = ''; $('pw').value = '';
-    var s = TarantaAuth.sample(current);
-    $('demo').innerHTML = s
-      ? '<b>Demo access</b><span>ID: <code></code></span><span>Password: <code></code></span>'
-      : '';
-    if (s) { var c = $('demo').querySelectorAll('code'); c[0].textContent = s.id; c[1].textContent = s.password; }
     $('uid').focus();
   }
 
