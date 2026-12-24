@@ -2,8 +2,12 @@
 <html lang="en">
 <head>
 <script src="js/auth.js"></script>
+<script src="js/features.js"></script>
 <script>/* sign-in required */
 window.__user = TarantaAuth.session(); if (!window.__user) location.replace('login.html');
+// the administrator works inside the admin panel, which shows these screens in a frame
+else if (window.__user.type === 'admin' && window.top === window) location.replace('admin.html');
+if (window.top !== window) document.documentElement.classList.add('embed');
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -146,6 +150,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
 .who span.tag{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:99px;background:var(--gold-soft);color:var(--gold-d);font-size:11px;font-weight:600}
 .who .acts{display:flex;gap:8px}
 #picker .pop>#close{top:46px}
+html.embed #side,html.embed #picker,html.embed #sw{display:none!important}
 body.single #switch,body.single #sw,body.single #side h3:has(+ #switch){display:none}
 </style>
 </head>
@@ -927,10 +932,17 @@ route();showPicker();
   const u = window.__user; if (!u) return;
   const mine = Object.keys(MODULES).filter(k => u.modules.includes(k));
   const single = mine.length === 1;
-  const kind = {client: 'Client', employee: 'Employee', admin: 'Admin'}[u.type];
+  const portal = u.type !== 'client' && mine.includes('hrms');
+  const KEEP = ['mybonus', 'policies', 'salary'];
+  // features the HR portal already has are removed here, so nothing shows twice
+  if (portal) for (const g of Object.values(MODULES.hrms.groups)) for (const k of Object.keys(g)) if (!KEEP.includes(k)) delete g[k];
+  // and only the features the administrator ticked stay
+  for (const [mk, m] of Object.entries(MODULES)) for (const g of Object.values(m.groups)) for (const k of Object.keys(g))
+    if (!TarantaFeatures.has(u, mk, portal && mk === 'hrms' ? 't.' + k : k)) delete g[k];  const kind = {client: 'Client', employee: 'Employee', admin: 'Admin'}[u.type];
   ACT.logout = () => { TarantaAuth.logout(); location.replace('login.html'); };
   ACT.website = () => { location.href = 'index.html'; };
   ACT.access = () => { location.href = 'admin.html'; };
+  ACT.hrportal = () => { location.href = 'hrms.html'; };
   const manage = u.type === 'admin' ? '<button class="btn sm ghost" data-act="access">Manage access</button>' : '';
   document.body.classList.toggle('single', single);
 
@@ -940,6 +952,8 @@ route();showPicker();
     if (single) { picker.hidden = true; location.hash = mine[0]; return route(); }
     basePicker();
     picker.querySelectorAll('.m').forEach(b => { if (!mine.includes(b.dataset.k)) b.remove(); });
+    const list = portal && picker.querySelector('.m[data-k=hrms] ul');
+    if (list) list.innerHTML = ['Dashboard'].concat(TarantaFeatures.catalog(u.type).hrms.filter(f => TarantaFeatures.has(u, 'hrms', f[0])).map(f => f[1])).map(t => '<li>' + t + '</li>').join('');
     const pop = picker.querySelector('.pop'); if (!pop) return;
     if (!location.hash) pop.querySelector('#close')?.remove();
     const bar = document.createElement('div'); bar.className = 'who';
@@ -952,12 +966,14 @@ route();showPicker();
   const baseRoute = route;
   route = function () {
     const mk = location.hash.slice(1).split('/')[0];
+    if (mk === 'hrms' && portal && !KEEP.includes(location.hash.split('/')[1])) return location.replace('hrms.html');
     // a module this login was not given: send them back to their own
     if (MODULES[mk] && !mine.includes(mk)) history.replaceState(null, '', single ? '#' + mine[0] : location.pathname);
     else if (!mk && single) history.replaceState(null, '', '#' + mine[0]);
     baseRoute();
     const acts = document.querySelector('#side .backup');
     if (acts && manage && !acts.querySelector('[data-act=access]')) acts.insertAdjacentHTML('afterbegin', manage);
+    if (acts && portal && mk === 'hrms' && !acts.querySelector('[data-act=hrportal]')) acts.insertAdjacentHTML('afterbegin', '<button class="btn sm ghost" data-act="hrportal">HR portal</button>');
   };
   removeEventListener('hashchange', baseRoute);
   addEventListener('hashchange', route);

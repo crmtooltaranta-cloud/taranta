@@ -7,7 +7,8 @@
   };
   var current = null;
 
-  if (TarantaAuth.session()) { location.replace('app.html'); return; }
+  var home = function () { return TarantaAuth.session().type === 'admin' ? 'admin.html' : 'app.html'; };
+  if (TarantaAuth.session()) { location.replace(home()); return; }
 
   function show(type) {
     current = TYPES[type] ? type : null;
@@ -56,7 +57,7 @@
     var wait = Math.ceil((lockedUntil - Date.now()) / 1000);
     if (wait > 0) { err.textContent = 'Too many tries. Please wait ' + wait + ' seconds.'; return; }
     if (!$('uid').value.trim() || !$('pw').value) { err.textContent = 'Please enter your ID and password.'; return; }
-    if (TarantaAuth.login(current, $('uid').value, $('pw').value)) { location.replace('app.html'); return; }
+    if (TarantaAuth.login(current, $('uid').value, $('pw').value)) { location.replace(home()); return; }
     fails++;
     if (fails >= 5) { lockedUntil = Date.now() + 30000; fails = 0; err.textContent = 'Too many tries. Please wait 30 seconds.'; }
     else err.textContent = 'Incorrect ID or password. Please try again.';
